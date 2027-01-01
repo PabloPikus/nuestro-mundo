@@ -162,6 +162,7 @@ body[data-v=lugar] #dock,body[data-v=lugar] #pie,.conmodal #dock,.conmodal #pie,
 .galeria::after{content:"";position:absolute;inset:auto 0 0;height:90px;background:linear-gradient(transparent,#10173f);pointer-events:none}
 .puntos{position:absolute;z-index:2;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:6px}
 .puntos i{width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.5);transition:width .25s,background .25s}.puntos i.on{width:20px;background:#fff}
+.sumaf{position:absolute;z-index:3;right:16px;bottom:18px;display:flex;align-items:center;gap:9px;height:44px;padding:0 17px 0 14px;border-radius:22px;background:#fff;color:#0b1030;font-weight:600;font-size:15px;box-shadow:0 8px 24px rgba(0,2,20,.4);transition:transform .15s}.sumaf:active{transform:scale(.95)}.sumaf.mas{width:44px;padding:0;justify-content:center;background:rgba(13,18,46,.72);color:#fff;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .sello{position:absolute;z-index:2;left:20px;bottom:-16px}.sello .disco{box-shadow:0 0 0 4px #10173f,0 0 30px color-mix(in srgb,var(--c) 55%,transparent)}
 .info{padding:28px 20px 0}
 .info h2{font-size:29px}

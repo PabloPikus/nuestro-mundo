@@ -5,7 +5,7 @@ import {M,Ojo,crear,paisEn,menosMov} from './mapa.js';
 import {iniciarPines,cuadroPines} from './pines.js';
 import {V,ir,volver,lista,visibles,lugar,refrescar,alPintar,camMundo,soltarCamara,mecer} from './nav.js';
 import {iniciarVistas,pintarTodo,riel,filtrar,historia,visor,cargar,hojaDetalle} from './vistas.js';
-import {agregar,editar,retomar} from './alta.js';
+import {agregar,editar,retomar,fotoDirecta} from './alta.js';
 import {reproducir,cerrarPlay,terminar,jugando} from './play.js';
 import {nosotros,bienvenida,unirse} from './ajustes.js';
 import {modal,atrasModal,hayModal} from './modal.js';
@@ -58,6 +58,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
   else if(d.lugar!==undefined){toque();cerrarVentanas(()=>ir({k:'lugar',id:d.lugar}))}
   else if(d.cat!==undefined)filtrar(d.cat);
   else if(d.editar!==undefined)editar(d.editar);
+  else if(d.sumaf!==undefined){toque();fotoDirecta(d.sumaf)}
   else if(d.ver!==undefined)visor(lugar(V.id),+d.ver);
   else if(d.ejemplo!==undefined){toque();S.muestra=true;V.filtro=null;pintarTodo();refrescar();ir({k:'mundo'},{atras:true});setTimeout(()=>{if(S.muestra)reproducir()},1500)}
   else if(d.salir!==undefined){S.muestra=false;V.filtro=null;pintarTodo();refrescar();ir({k:'mundo'})}});

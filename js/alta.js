@@ -60,6 +60,10 @@ async function desdeFoto(){const fs=await pedirFotos(true);if(!fs.length||!A)ret
   if(d&&d.lat!==undefined){const q=await queHay(d.lat,d.lng);tomar(q||{lat:d.lat,lng:d.lng,nombre:'',tipo:''},q&&q.clave!=='highway'&&q.clave!=='place'?q.nombre:'')}
   else if(A.fotos.length){r.innerHTML=`<p class="nada">La foto quedó lista${d&&d.fecha?` y es del ${esc(fechaCorta(d.fecha))}`:''}, pero no trae la ubicación. Buscá el lugar por nombre y la sumo.</p>`;$('#q',A.m.el).focus()}else r.innerHTML=''}
 
+/* sumar fotos a un lugar ya guardado, sin pasar por el formulario */
+export async function fotoDirecta(id){const fs=await pedirFotos(true);if(!fs.length)return;aviso('Preparando la foto…',{ms:20000,ico:'fotos'});const bl={},n=[];let mal='';for(const f of fs.slice(0,12))try{const r=await preparar(f),i=uid();bl[i]=r.blob;n.push({id:i,w:r.w,h:r.h,th:r.th})}catch(e){mal=e.message}
+  const l=lugar(id);if(!l||!n.length){aviso(mal||'No pude abrir esa foto.',{ms:5000});return}try{await guardarLugar({...l,fotos:[...(l.fotos||[]),...n].slice(0,12)},bl);aviso(mal||(n.length>1?'Fotos guardadas':'Foto guardada'),{ico:mal?'':'ok'})}catch(e){aviso('No se pudo guardar. Probá de nuevo.',{ms:5000})}}
+
 /* ---------- 2. los datos ---------- */
 let clicDatos=()=>{};
 function pasoDatos(){const e=A.editar,m=A.m;A.paso='datos';m.poner({titulo:e?'Editar lugar':'Nuevo lugar',clase:'alta datos',html:'<form id="f" novalidate></form>',volver:e?null:()=>pasoBuscar(),pie:`<button class="b p ancho" type="button" data-guardar>${e?'Guardar cambios':'Guardar lugar'}</button>`});pintarForm();mostrar();
