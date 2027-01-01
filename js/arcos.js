@@ -20,7 +20,7 @@ export class Arcos{
     ['a_p','a_d','a_c'].forEach((n,i)=>{const k=gl.getAttribLocation(p,n);gl.enableVertexAttribArray(k);gl.vertexAttribPointer(k,4,gl.FLOAT,false,48,i*16)});
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,this.ib);gl.bindVertexArray(null);this.ni=0}
   /* un arco: a y b con lng y lat; h: altura máxima en metros */
-  static crear(a,b,o={}){const d=distancia(a,b),n=o.n||Math.max(36,Math.min(110,Math.round(36+d/3.5e4))),h=o.h??altura(d),f=circulo(a,b),P=[];
+  static crear(a,b,o={}){const d=distancia(a,b),n=o.n||(d<3e3?40:Math.min(120,Math.round(72+d/4e4))),h=o.h??altura(d),f=circulo(a,b),P=[];
     /* más puntos cerca de las puntas, que es donde la cámara los ve de cerca */
     for(let i=0;i<=n;i++){const t=(1-Math.cos(Math.PI*i/n))/2,g=i===0?a:i===n?b:f(t),s=4*t*(1-t);P.push({v:vec(g.lng,g.lat),m:merc(g.lng,g.lat),a:h*Math.pow(s,.82)+(o.piso||0),t})}
     return {P,n,d,h,punta:Math.max(7,Math.min(32,6+d/2.7e5)),ancho:1.5,halo:11,color:[1,.62,.6],alfa:.6,desde:0,hasta:1,cola:0,a,b,...o}}

@@ -39,7 +39,7 @@ export const volver=()=>{if(V.k==='lugar')return ir(V.cc&&lista().filter(l=>l.cc
 /* en reposo, el planeta se mece apenas */
 export function mecer(){quieto();if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;let on=true,t0=0;const c0=camAhora(),f=n=>{if(!on||V.k!=='mundo'||M.volando)return;if(document.hidden){t0=0;requestAnimationFrame(f);return}if(!t0)t0=n;const t=(n-t0)/1000,a=Math.min(1,t/5);M.map.jumpTo({center:[c0.lng+Math.sin(t*.16)*13*a,c0.lat+Math.sin(t*.11)*1.6*a]});if(t<75)requestAnimationFrame(f)};parar=()=>{on=false};requestAnimationFrame(f)}
 /* líneas de luz entre un lugar y el siguiente */
-export function trazar(){const l=visibles(),A=[];for(let i=1;i<l.length;i++){const d=distancia(l[i-1],l[i]);if(d<250)continue;A.push(Arcos.crear(l[i-1],l[i],{ancho:1.3,halo:9,alfa:.55,color:[1,.64,.62]}))}if(M.arcos){M.arcos.l=A;M.map.triggerRepaint()}}
+export function trazar(){const l=visibles(),A=[];for(let i=1;i<l.length;i++){const d=distancia(l[i-1],l[i]);if(d<250)continue;A.push(Arcos.crear(l[i-1],l[i],{n:l.length>140?30:0,ancho:1.3,halo:9,alfa:.55,color:[1,.64,.62]}))}if(M.arcos){M.arcos.l=A;M.map.triggerRepaint()}}
 export function refrescar(){if(!M.map)return;pintarVisitados([...new Set(lista().map(l=>l.cc).filter(Boolean))]);ponerPines(visibles());if(!V.jugando)trazar()}
 /* ---------- mapas por adelantado ----------
    Los mosaicos se piden antes de que la cámara llegue, y quedan guardados: así el vuelo no muestra huecos. */

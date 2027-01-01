@@ -71,8 +71,8 @@ let tr=0;addEventListener('resize',()=>{clearTimeout(tr);tr=setTimeout(()=>{estr
 /* en los iPhone, la altura real de la pantalla y los bordes redondeados */
 const bordes=()=>{const s=getComputedStyle($('#bordes'));document.documentElement.style.setProperty('--sat',s.paddingTop);document.documentElement.style.setProperty('--sab',s.paddingBottom)};bordes();addEventListener('resize',bordes);
 
-/* versión nueva: se baja sola y se aplica cuando nadie está en el medio de algo */
-if('serviceWorker' in navigator&&!window.claude&&(location.protocol==='https:'||location.search.includes('sw=1'))){const sw=navigator.serviceWorker;let ya=!!sw.controller,nueva=false,reg=null,miro=Date.now();const libre=()=>!hayModal()&&!jugando()&&!V.alta;
-  sw.register('sw.js').then(r=>{reg=r}).catch(()=>{});sw.addEventListener('controllerchange',()=>{if(!ya){ya=true;return}nueva=true;if(libre())location.reload()});
+/* versión nueva: se baja sola y se aplica si todavía no se tocó nada, o la próxima vez que se vuelve a la app */
+if('serviceWorker' in navigator&&!window.claude&&(location.protocol==='https:'||location.search.includes('sw=1'))){const sw=navigator.serviceWorker;let ya=!!sw.controller,nueva=false,reg=null,miro=Date.now(),tocado=false;for(const t of ['pointerdown','keydown'])addEventListener(t,()=>{tocado=true},{once:true,capture:true});const libre=()=>!hayModal()&&!jugando()&&!V.alta;
+  sw.register('sw.js').then(r=>{reg=r}).catch(()=>{});sw.addEventListener('controllerchange',()=>{if(!ya){ya=true;return}nueva=true;if(!tocado&&libre())location.reload()});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(nueva&&libre())location.reload();else if(reg&&Date.now()-miro>18e5){miro=Date.now();reg.update().catch(()=>{})}})}
 window.NM={S,V,M,ir,reproducir,agregar};arrancar();
