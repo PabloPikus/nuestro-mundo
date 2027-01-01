@@ -11,7 +11,9 @@ export const uid=()=>{const a=crypto.getRandomValues(new Uint8Array(9));return D
 export const espera=ms=>new Promise(r=>setTimeout(r,ms));
 export const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
 export const INSTALADA=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
-export const ANCHO=matchMedia('(min-width:960px)');
+export const ANCHO=matchMedia('(min-width:960px),(orientation:landscape) and (max-height:500px) and (min-width:640px)');
+/* celular acostado: los paneles son más angostos */
+export const BAJA=()=>ANCHO.matches&&innerWidth<960;
 export const toque=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
 
 /* ---------- fechas: siempre del lugar donde está el celular, nunca en UTC ---------- */

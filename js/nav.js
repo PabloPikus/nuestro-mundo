@@ -4,7 +4,7 @@ import {M,Ojo,zoomGlobo,cajaPais,pintarVisitados,pintarElegido,encender,nombrePa
 import {volar,frenar,orbitar,Arcos,camAhora} from './vuelo.js';
 import {ponerPines,elegirPin} from './pines.js';
 import {cat} from './categorias.js';
-import {ANCHO} from './base.js';
+import {ANCHO,BAJA} from './base.js';
 import {MUESTRA} from './ejemplo.js';
 export const V={k:'mundo',cc:null,id:null,filtro:null,jugando:false,alta:false};
 export const lista=()=>S.muestra?MUESTRA:S.lugares;
@@ -15,7 +15,7 @@ export const paises=()=>{const m=new Map();for(const l of visibles())m.set(l.cc|
 let pintar=()=>{};export const alPintar=f=>{pintar=f};
 const movil=()=>!ANCHO.matches,seg=(k)=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue(k))||0;
 /* margen que ocupan los paneles: el lugar elegido queda centrado en la parte libre */
-export function margen(k){const H=innerHeight,t=seg('--sat'),b=seg('--sab');if(!movil())return {top:40,bottom:k==='lugar'?40:110,left:k==='mundo'&&!lista().length?0:432,right:k==='lugar'?0:70};
+export function margen(k){const H=innerHeight,t=seg('--sat'),b=seg('--sab');if(!movil()){const c=BAJA();return {top:c?12:40,bottom:c?(k==='lugar'?12:62):k==='lugar'?40:110,left:k==='mundo'&&!lista().length&&!c?0:c?320:432,right:k==='lugar'?0:c?56:70}}
   return k==='lugar'?{top:30+t,bottom:Math.round(H*.58)-24,left:0,right:0}:k==='pais'?{top:104+t,bottom:238+b,left:40,right:64}:{top:78+t,bottom:(lista().length?172:300)+b,left:0,right:0}}
 export function camMundo(){const l=visibles().length?visibles():lista(),W=innerWidth,H=innerHeight,p=margen('mundo');let lat=-20,lng=-60;if(l.length){const o=l.reduce((a,x)=>{const k=Math.PI/180;a[0]+=Math.cos(x.lat*k)*Math.cos(x.lng*k);a[1]+=Math.cos(x.lat*k)*Math.sin(x.lng*k);a[2]+=Math.sin(x.lat*k);return a},[0,0,0]),n=Math.hypot(...o)||1;lng=Math.atan2(o[1],o[0])*180/Math.PI;lat=Math.max(-32,Math.min(34,Math.asin(o[2]/n)*180/Math.PI*.62))}
   const r=Math.min((W-p.left-p.right)*.5*.93,(H-p.top-p.bottom)*.5*.97);return {lng,lat,zoom:zoomGlobo(r,lat),pitch:0,bearing:0,pad:p}}

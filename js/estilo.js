@@ -86,4 +86,5 @@ export function estilo({base,vivo,paises,bordes,nombres}){
 export function edificio(ll,color='#ff8f86'){
   const h=['coalesce',['get','render_height'],6],az=['interpolate',['linear'],h,0,'#151e48',18,'#1c2859',45,'#293a78',120,'#4458a6'];
   if(!ll)return az;
-  return ['interpolate',['linear'],['distance',{type:'Point',coordinates:ll}],0,color,18,color,90,'#5a3d78',190,'#26306a',260,az]}
+  return ['interpolate',['linear'],['distance',{type:'Point',coordinates:ll}],0,color,45,color,120,mezcla(color,'#26306a',.56),200,'#26306a',270,az]}
+const mezcla=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');

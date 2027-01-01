@@ -1,5 +1,5 @@
 /* Agregar o editar un lugar: se busca, se elige la categoría, se suma la foto y se guarda. */
-import {$,$$,esc,ico,nodo,uid,hoy,iso,fechaCorta,aviso,toque,ANCHO,km,mayus} from './base.js';
+import {$,$$,esc,ico,nodo,uid,hoy,iso,fechaCorta,aviso,toque,ANCHO,BAJA,km,mayus} from './base.js';
 import {S,guardarLugar,borrarLugar,guardarMeta,foto} from './datos.js';
 import {cat,disco,todas,sugerir,BASE,COLORES} from './categorias.js';
 import {CAT} from './iconos.js';
@@ -80,7 +80,7 @@ function pintarFecha(deFoto){const c=$('.cuando',A.m.el),l=A.l,y=new Date();y.se
   $('#fec',c).onchange=e=>{if(e.target.value){l.fecha=e.target.value;A.tocoFecha=true;pintarFecha()}};$('#hor',c).onchange=e=>{l.hora=e.target.value}}
 async function pintarFotos(){const c=$('.fots',A.m.el);if(!c)return;c.innerHTML=A.fotos.map((f,i)=>`<div class="fo${f.cargando?' carga':''}" style="${f.th?`background-image:url('${esc(f.th)}')`:''}">${f.url?`<img src="${f.url}" alt="">`:''}<button type="button" class="qx" data-foto-x="${i}" aria-label="Quitar la foto ${i+1}">${ico('cerrar',14)}</button>${i?`<button type="button" class="pr" data-portada="${i}">Hacer portada</button>`:A.fotos.length>1?'<span class="pr">Portada</span>':''}</div>`).join('')+(A.fotos.length<12?`<button type="button" class="sumar${A.fotos.length?'':' sola'}" data-sumar>${ico('camara',26)}<span>${A.fotos.length?'Otra':'Agregar una foto de ese día'}</span></button>`:'')}
 /* muestra en el mapa el lugar que se está cargando */
-function mostrar(soloColor){const l=A.l;if(l.lat===undefined)return;const c=cat(l.cat||'otro');encender(l,l.cat?c.c:'#ff8a8f');const t={...l,id:l.id||'nuevo',cat:l.cat||'momento',mod:Date.now(),fotos:A.fotos.filter(f=>f.th)};ponerPines([...visibles().filter(x=>x.id!==t.id),t]);elegirPin(t.id);if(soloColor)return;const H=innerHeight;volar({lng:l.lng,lat:l.lat,zoom:M.vivo?(l.z||15.6):8,pitch:M.vivo?50:20,bearing:0,pad:ANCHO.matches?{top:40,bottom:40,left:470,right:0}:{top:20,bottom:Math.round(H*.7),left:0,right:0}},{max:4200,rumbo:false})}
+function mostrar(soloColor){const l=A.l;if(l.lat===undefined)return;const c=cat(l.cat||'otro');encender(l,l.cat?c.c:'#ff8a8f');const t={...l,id:l.id||'nuevo',cat:l.cat||'momento',mod:Date.now(),fotos:A.fotos.filter(f=>f.th)};ponerPines([...visibles().filter(x=>x.id!==t.id),t]);elegirPin(t.id);if(soloColor)return;const H=innerHeight;volar({lng:l.lng,lat:l.lat,zoom:M.vivo?(l.z||15.6):8,pitch:M.vivo?50:20,bearing:0,pad:ANCHO.matches?{top:BAJA()?10:40,bottom:BAJA()?10:40,left:BAJA()?Math.min(450,innerWidth*.58):470,right:0}:{top:20,bottom:Math.round(H*.7),left:0,right:0}},{max:4200,rumbo:false})}
 async function guardar(){const l=A.l,m=A.m;l.nombre=l.nombre.trim();l.nota=(l.nota||'').trim();
   if(!l.nombre){const n=$('#nom',m.el);n.classList.add('falta');n.focus();aviso('Falta el nombre del lugar.');return}
   if(!l.cat){const c=$('.cats',m.el);c.classList.add('falta');c.scrollIntoView({block:'center',behavior:'smooth'});aviso('Elegí una categoría.');return}
