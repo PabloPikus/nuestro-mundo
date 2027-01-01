@@ -15,7 +15,7 @@ export function reproducir(){if(P)return;const L=visibles().filter(l=>V.k!=='pai
   document.body.append(el);P={el,L,sub,on:true,pausa:false,salto:0,i:-1,arcos:[]};history.pushState({...(history.state||{}),play:1},'');
   el.addEventListener('click',clic);tocar(el);addEventListener('keydown',tecla,true);despierta();M.arcos.l=[];M.arcos.alDibujar0=null;requestAnimationFrame(()=>el.classList.add('on'));pelicula(P).catch(e=>{console.error(e);cerrarPlay()})}
 export function cerrarPlay(){if(!P)return;if(history.state&&history.state.play)history.back();else terminar()}
-export function terminar(){if(!P)return;const p=P;P=null;p.on=false;frenar();removeEventListener('keydown',tecla,true);try{p.wl&&p.wl.release()}catch(e){}p.el.classList.remove('on');setTimeout(()=>p.el.remove(),450);V.jugando=false;document.body.classList.remove('jugando');encender(null);refrescar();V.id=null;ir({k:'mundo'},{atras:true})}
+export function terminar(){if(!P)return;const p=P;P=null;p.on=false;M.alCuadro=null;frenar();removeEventListener('keydown',tecla,true);try{p.wl&&p.wl.release()}catch(e){}p.el.classList.remove('on');setTimeout(()=>p.el.remove(),450);V.jugando=false;document.body.classList.remove('jugando');encender(null);refrescar();V.id=null;ir({k:'mundo'},{atras:true})}
 const despierta=async()=>{try{if(navigator.wakeLock&&P)P.wl=await navigator.wakeLock.request('screen')}catch(e){}};document.addEventListener('visibilitychange',()=>{if(!P)return;if(document.hidden)pausa(true);else despierta()});
 function pausa(v){if(!P||P.termino)return;P.pausa=v??!P.pausa;P.el.classList.toggle('pausa',P.pausa);const b=$('[data-pausa]',P.el);b.innerHTML=ico(P.pausa?'play':'pausa',20);b.setAttribute('aria-label',P.pausa?'Seguir':'Pausa')}
 const salta=n=>{if(!P||P.termino)return;if(P.pausa)pausa(false);P.salto=n};
@@ -51,8 +51,9 @@ async function vuelo(p,l,prev,i){const el=p.el,d=prev?distancia(prev,l):0,sig=p.
   if(prev&&d>120){A=Arcos.crear(prev,l,{ancho:2.3,halo:17,alfa:1,color:LUZ,cola:1.15,resto:.5,hasta:.0001});p.arcos.push(A);M.arcos.l=[...p.arcos]}
   const g=$('.guia',el),lejos=d>9e4,tr=$('.tramo',el);g.classList.toggle('lejos',lejos);if(d>900){tr.innerHTML=`${ico(lejos?'avion':'ruta',18)}<span><b>${esc(km(d))}</b> hasta ${esc(d>4e4&&!(l.z&&l.z<13.5)?l.ciudad||l.nombre:l.nombre)}</span>`;tr.classList.add('on')}
   setTimeout(()=>{if(P===p&&p.i===i)encender(l,cat(l.cat).c)},Math.min(900,R.ms*.3));
-  const r=await correr(p,R.ms,k=>{const q=R.en(k);if(A){A.hasta=cabeza(q.u);guiar(g,A,A.hasta,k)}M.map.jumpTo(q.cam);if(k>.72)tr.classList.remove('on');barra(p,i,k*.34)});
-  g.classList.remove('on');tr.classList.remove('on');if(A)Object.assign(A,{hasta:1,cola:0,ancho:1.5,halo:10,alfa:.55});return r}
+  let kk=0;if(A)M.alCuadro=()=>guiar(g,A,A.hasta,kk); // se ubica con el cuadro ya dibujado: no se separa de la punta
+  const r=await correr(p,R.ms,k=>{const q=R.en(k);kk=k;if(A)A.hasta=cabeza(q.u);M.map.jumpTo(q.cam);if(k>.72)tr.classList.remove('on');barra(p,i,k*.34)});
+  M.alCuadro=null;g.classList.remove('on');tr.classList.remove('on');if(A)Object.assign(A,{hasta:1,cola:0,ancho:1.5,halo:10,alfa:.55});return r}
 /* el avión (o la luz, si es cerca) va en la punta del arco, apuntando hacia donde vuela */
 function guiar(g,A,t,k){const q=M.arcos.en(A,t),w=M.arcos.en(A,Math.max(0,t-.012)),a=pantalla({v:q.v,m:q.m},q.a),b=a&&pantalla({v:w.v,m:w.m},w.a);if(!a||!b)return;const on=a.on>.2&&k>.05&&k<.9&&t>.02;g.classList.toggle('on',on);const an=Math.atan2(a.y-b.y,a.x-b.x)*180/Math.PI;g.style.transform=`translate3d(${a.x.toFixed(1)}px,${a.y.toFixed(1)}px,0) rotate(${(an+45).toFixed(1)}deg)`}
 

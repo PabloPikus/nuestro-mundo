@@ -25,7 +25,7 @@ async function arrancar(){
   const vivo=!window.claude,c=camMundo.length!==undefined?{lng:-60,lat:-20}:{};let map;
   try{map=await crear($('#mapa'),{vivo,centro:[c.lng-50,c.lat],zoom:.9})}
   catch(e){console.error(e);$('#mapa').innerHTML='<p class="sinmapa">Este navegador no puede mostrar el globo. Los lugares y la historia se ven igual; para el mapa, actualizalo o abrí la app en otro.</p>'}
-  if(map){let n=0;M.arcos.alDibujar=()=>{cuadroPines();halo();if(++n%12===0){credito();centrar()}};
+  if(map){let n=0;M.arcos.alDibujar=()=>{cuadroPines();halo();M.alCuadro&&M.alCuadro();if(++n%12===0){credito();centrar()}};
   iniciarPines(ids=>{toque();if(ids.length===1){ir({k:'lugar',id:ids[0]});return}const l=ids.map(lugar).filter(Boolean),cc=[...new Set(l.map(x=>x.cc))];if(V.k==='mundo'&&cc.length===1&&M.map.getZoom()<7)ir({k:'pais',cc:cc[0]});else acercar(l)});
   map.on('click',e=>{if(V.jugando||V.alta||e.originalEvent.target.closest&&e.originalEvent.target.closest('.pin'))return;if(hayModal())return;if(V.k==='lugar'){const h=hojaDetalle();if(!ANCHO.matches)h.ir(h.i===0?1:0);return}if(map.getZoom()>7.6)return;const cc=paisEn(e.lngLat.lng,e.lngLat.lat);if(cc&&cc!=='AQ'&&!(V.k==='pais'&&V.cc===cc)){toque();ir({k:'pais',cc})}});
   let tm=0;const suelta=e=>{if(!e.originalEvent||V.jugando)return;soltarCamara();clearTimeout(tm);if(V.k==='lugar'&&!ANCHO.matches){const h=hojaDetalle();if(h.abierta&&h.i>0)h.ir(0)}};for(const t of ['dragstart','zoomstart','rotatestart','pitchstart'])map.on(t,suelta);

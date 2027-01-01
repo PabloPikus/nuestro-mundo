@@ -20,11 +20,12 @@ export class Arcos{
     ['a_p','a_d','a_c'].forEach((n,i)=>{const k=gl.getAttribLocation(p,n);gl.enableVertexAttribArray(k);gl.vertexAttribPointer(k,4,gl.FLOAT,false,48,i*16)});
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,this.ib);gl.bindVertexArray(null);this.ni=0}
   /* un arco: a y b con lng y lat; h: altura máxima en metros */
-  static crear(a,b,o={}){const d=distancia(a,b),n=o.n||Math.max(20,Math.min(96,Math.round(18+d/9e4))),h=o.h??altura(d),f=circulo(a,b),P=[];
-    for(let i=0;i<=n;i++){const t=i/n,g=i===0?a:i===n?b:f(t),s=4*t*(1-t);P.push({v:vec(g.lng,g.lat),m:merc(g.lng,g.lat),a:h*Math.pow(s,.82)+(o.piso||0),t})}
-    return {P,n,d,h,ancho:1.5,halo:11,color:[1,.62,.6],alfa:.6,desde:0,hasta:1,cola:0,a,b,...o}}
+  static crear(a,b,o={}){const d=distancia(a,b),n=o.n||Math.max(36,Math.min(110,Math.round(36+d/3.5e4))),h=o.h??altura(d),f=circulo(a,b),P=[];
+    /* más puntos cerca de las puntas, que es donde la cámara los ve de cerca */
+    for(let i=0;i<=n;i++){const t=(1-Math.cos(Math.PI*i/n))/2,g=i===0?a:i===n?b:f(t),s=4*t*(1-t);P.push({v:vec(g.lng,g.lat),m:merc(g.lng,g.lat),a:h*Math.pow(s,.82)+(o.piso||0),t})}
+    return {P,n,d,h,punta:Math.max(7,Math.min(32,6+d/2.7e5)),ancho:1.5,halo:11,color:[1,.62,.6],alfa:.6,desde:0,hasta:1,cola:0,a,b,...o}}
   en(arco,t){ // punto y altura en la fracción t
-    const x=Math.max(0,Math.min(1,t))*arco.n,i=Math.min(arco.n-1,Math.floor(x)),k=x-i,p=arco.P[i],q=arco.P[i+1],v=[0,1,2].map(j=>p.v[j]+(q.v[j]-p.v[j])*k),l=Math.hypot(...v);let mx=q.m[0];if(mx-p.m[0]>.5)mx-=1;else if(mx-p.m[0]<-.5)mx+=1;
+    t=Math.max(0,Math.min(1,t));const i=Math.max(0,Math.min(arco.n-1,Math.floor(Math.acos(1-2*t)/Math.PI*arco.n))),p=arco.P[i],q=arco.P[i+1],k=Math.max(0,Math.min(1,(t-p.t)/(q.t-p.t||1))),v=[0,1,2].map(j=>p.v[j]+(q.v[j]-p.v[j])*k),l=Math.hypot(...v);let mx=q.m[0];if(mx-p.m[0]>.5)mx-=1;else if(mx-p.m[0]<-.5)mx+=1;
     return {v:v.map(z=>z/l),m:[p.m[0]+(mx-p.m[0])*k,p.m[1]+(q.m[1]-p.m[1])*k],a:p.a+(q.a-p.a)*k}}
   dibujar(gl){const B=this.buf,W=Ojo.w,H=Ojo.h,I=[];let nv=0;if(!this.l.length||!Ojo.m)return;
     const c=[0,0,0,0];
@@ -32,7 +33,7 @@ export class Arcos{
       const t0=A.desde,t1=A.hasta;if(t1<=t0)continue;const Q=[];
       const mete=(v,mx,my,al,t)=>{recorte(v,mx,my,al,c);if(c[3]<=1e-7){Q.push(null);return}
         let f=visible(v,al);if(A.cola)f*=Math.min(1,Math.max(0,1-(t1-t)/A.cola))**1.3*.85+.15*(A.resto??1);
-        f*=Math.min(1,t*A.n/3+.15)*(t1>=1?Math.min(1,(1-t)*A.n/3+.15):1);Q.push([c[0],c[1],c[2],c[3],c[0]/c[3]*W/2,c[1]/c[3]*H/2,t,f])};
+        f*=Math.min(1,t*A.punta+.15)*(t1>=1?Math.min(1,(1-t)*A.punta+.15):1);Q.push([c[0],c[1],c[2],c[3],c[0]/c[3]*W/2,c[1]/c[3]*H/2,t,f])};
       const e=(x)=>{const q=this.en(A,x);mete(q.v,q.m[0],q.m[1],q.a,x)};
       if(t0>0)e(t0);for(const p of A.P)if(p.t>=t0&&p.t<=t1)mete(p.v,p.m[0],p.m[1],p.a,p.t);if(t1<1)e(t1);
       const an=A.halo,w=A.ancho/A.halo;let prev=-1;
