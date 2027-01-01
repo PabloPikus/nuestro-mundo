@@ -16,7 +16,7 @@ function estrellas(){const c=$('#estrellas'),d=Math.min(2,devicePixelRatio||1),w
   for(let i=0;i<n;i++){const g=r()<.94?r()*.85+.25:r()*1.2+.9;x.globalAlpha=.2+r()*.65;x.fillStyle=r()<.12?'#ffd9d2':r()<.3?'#cfe0ff':'#fff';x.beginPath();x.arc(r()*w,r()*h,g,0,6.283);x.fill()}}
 /* resplandor alrededor del planeta */
 function halo(){const h=$('#halo');if(!h)return;const z=M.map.getZoom();if(z>6||!Ojo.m||Ojo.t<.5){if(h.style.opacity!=='0')h.style.opacity=0;return}const m=Ojo.m,x=(m[12]/m[15]*.5+.5)*Ojo.w,y=(.5-m[13]/m[15]*.5)*Ojo.h,d=Math.hypot(...Ojo.c),r=1.5*Ojo.h/Math.sqrt(Math.max(.0001,d*d-1));h.style.transform=`translate3d(${x}px,${y}px,0) scale(${r/200})`;h.style.opacity=Math.max(0,Math.min(1,(6-z)/2.2))}
-function credito(){const z=M.map.getZoom(),t=!M.vivo||z<4.6?'':z<9.2?'© Sentinel-2 cloudless, EOX':'© OpenStreetMap',c=$('#cred');if(c.textContent!==t)c.textContent=t}
+function credito(){const z=M.map.getZoom(),t=!M.vivo||z<4.6?'':z<9.2?'© Sentinel-2 cloudless, EOX':M.paisaje?'© OpenStreetMap. Sentinel-2 cloudless, EOX':'© OpenStreetMap',c=$('#cred');if(c.textContent!==t)c.textContent=t}
 function centrar(){const b=$('#centrar'),z=M.map.getZoom(),on=V.k==='mundo'&&!V.jugando&&!M.volando&&lista().length&&z>camMundo().zoom+1;b.classList.toggle('on',!!on)}
 
 /* ---------- arranque ---------- */

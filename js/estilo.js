@@ -29,9 +29,9 @@ export function estilo({base,vivo,paises,bordes,nombres}){
     ]};
   const L=s.layers;
   if(vivo){
-    s.sources.satelite={type:'raster',tiles:['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg'],tileSize:256,minzoom:4,maxzoom:12,attribution:'Sentinel-2 cloudless, EOX'};
+    s.sources.satelite={type:'raster',tiles:['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg'],tileSize:256,minzoom:4,maxzoom:14,attribution:'Sentinel-2 cloudless, EOX'};
     s.sources.calles={type:'vector',url:'https://tiles.openfreemap.org/planet'};
-    L.push({id:'satelite',type:'raster',source:'satelite',minzoom:4,maxzoom:12.5,paint:{'raster-opacity':Z(4,0,5,1),'raster-brightness-max':.72,'raster-saturation':-.12,'raster-contrast':.06,'raster-hue-rotate':6,'raster-fade-duration':350}});
+    L.push({id:'satelite',type:'raster',source:'satelite',minzoom:4,maxzoom:10.8,paint:{'raster-opacity':Z(4,0,5,1),'raster-brightness-max':.72,'raster-saturation':-.12,'raster-contrast':.06,'raster-hue-rotate':6,'raster-fade-duration':350}});
     const noche=Z(8.2,0,10.6,1); // la ciudad aparece de a poco
     L.push({id:'suelo',type:'background',minzoom:8,paint:{'background-color':N.suelo,'background-opacity':noche}});
     const v=(id,type,sl,o)=>L.push({id,type,source:'calles','source-layer':sl,...o});
@@ -88,3 +88,9 @@ export function edificio(ll,color='#ff8f86'){
   if(!ll)return az;
   return ['interpolate',['linear'],['distance',{type:'Point',coordinates:ll}],0,color,45,color,120,mezcla(color,'#26306a',.56),200,'#26306a',270,az]}
 const mezcla=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
+/* Dos formas de ver de cerca: la ciudad de noche, o el paisaje (foto satelital con las rutas encendidas)
+   para cerros, playas, lagos y pueblos. Propiedad por propiedad: [capa, propiedad, ciudad, paisaje]. */
+export const PAISAJE=[
+  ['satelite','raster-brightness-max',.72,Z(8,.72,10.5,1)],['satelite','raster-brightness-min',0,Z(8,0,10.5,.05)],['satelite','raster-contrast',.06,Z(8,.06,10.5,.12)],['satelite','raster-saturation',-.12,Z(8,-.12,10.5,.18)],
+  ['suelo','background-opacity',Z(8.2,0,10.6,1),Z(8.2,0,10.6,.12)],['manzanas','fill-opacity',Z(9,0,11,.9),0],['verde','fill-opacity',Z(8.5,0,11,.55),0],['parques','fill-opacity',Z(9,0,11,.7),0],
+  ['agua','fill-opacity',Z(8.4,0,10.4,1),Z(8.4,0,10.4,.34)],['orilla','line-opacity',Z(10,0,12,.55),Z(10,0,12,.25)],['rios','line-opacity',Z(10,0,11.5,.9),Z(10,0,11.5,.4)]];

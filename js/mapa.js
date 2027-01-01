@@ -1,6 +1,6 @@
 /* El globo: MapLibre, la proyección compartida con lo que va encima (luces, arcos, avión) y los movimientos de cámara. */
 import * as ML from '../vendor/maplibre-gl.mjs';
-import {estilo,edificio} from './estilo.js';
+import {estilo,edificio,PAISAJE} from './estilo.js';
 import {Arcos} from './arcos.js';
 export const R=Math.PI/180,TIERRA=6371008.8;
 export const M={map:null,ML,vivo:false,listo:null,quieto:false,pad:{top:0,bottom:0,left:0,right:0},idioma:'es'};
@@ -68,6 +68,9 @@ export function cajaPais(c){const f=M.paises.find(f=>f.properties.c===c);if(!f)r
 /* ---------- pintar ---------- */
 export function pintarVisitados(cs){const m=M.map;if(!m)return;const f=['in',['get','c'],['literal',cs]];m.setFilter('pais-visitado',f);m.setFilter('visitado-borde',f);const s=new Set(cs);let k=false;for(const x of M.nombres.features){const v=s.has(x.properties.c);if(v!==x.properties.v){x.properties.v=v;k=true}}if(k)m.getSource('nombres').setData(M.nombres)}
 export const pintarElegido=c=>M.map&&M.map.setFilter('pais-elegido',['==',['get','c'],c||'-']);
+let pai=false;
+/* cambia entre la ciudad de noche y el paisaje satelital. Conviene llamarla con la cámara alta: ahí no se nota */
+export function paisaje(si){const m=M.map;si=!!si;if(!m||!M.vivo||pai===si)return;pai=M.paisaje=si;m.setLayerZoomRange('satelite',4,si?24:10.8);for(const [c,p,a,b] of PAISAJE)m.setPaintProperty(c,p,si?b:a)}
 let enc='';
 export function encender(p,color){const m=M.map,k=p?p.lng+','+p.lat+color:'';if(!m||k===enc)return;enc=k;m.getSource('marca').setData({type:'FeatureCollection',features:p?[{type:'Feature',properties:{color},geometry:{type:'Point',coordinates:[p.lng,p.lat]}}]:[]});if(M.vivo)m.setPaintProperty('edificios','fill-extrusion-color',edificio(p?[p.lng,p.lat]:null,color))}
 

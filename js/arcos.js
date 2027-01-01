@@ -29,7 +29,7 @@ export class Arcos{
     return {v:v.map(z=>z/l),m:[p.m[0]+(mx-p.m[0])*k,p.m[1]+(q.m[1]-p.m[1])*k],a:p.a+(q.a-p.a)*k}}
   dibujar(gl){const B=this.buf,W=Ojo.w,H=Ojo.h,I=[];let nv=0;if(!this.l.length||!Ojo.m)return;
     const c=[0,0,0,0];
-    for(const A of this.l){if(A.alfa<=.003||nv+A.n+4>MAX)continue;
+    for(const A of this.l){if(A.alfa<=.003||nv+2*A.n+8>MAX*2)continue;
       const t0=A.desde,t1=A.hasta;if(t1<=t0)continue;const Q=[];
       const mete=(v,mx,my,al,t)=>{recorte(v,mx,my,al,c);if(c[3]<=1e-7){Q.push(null);return}
         let f=visible(v,al);if(A.cola)f*=Math.min(1,Math.max(0,1-(t1-t)/A.cola))**1.3*.85+.15*(A.resto??1);
