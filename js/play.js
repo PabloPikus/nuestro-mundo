@@ -5,7 +5,7 @@ import {M,Ojo,distancia,encender,nombrePais,pantalla,merc} from './mapa.js';
 import {plan,camAhora,frenar,Arcos,cabeza,lim,suave} from './vuelo.js';
 import {elegirPin,onda} from './pines.js';
 import {cat,disco} from './categorias.js';
-import {V,ir,visibles,camMundo,encuadre,zoomDe,refrescar,soltarCamara,precargar,trazar} from './nav.js';
+import {V,ir,visibles,camMundo,encuadre,zoomDe,refrescar,soltarCamara,precargar,precargarRuta,trazar} from './nav.js';
 import {dia,zona,marco,cargar,resumen} from './vistas.js';
 let P=null;export const jugando=()=>!!P;
 const LUZ=[1,.66,.62];
@@ -30,11 +30,13 @@ const barra=(p,i,k)=>{$$('.barras u',p.el).forEach((u,j)=>{u.style.transform=`sc
 const pad=()=>{const H=innerHeight;return ANCHO.matches?{top:Math.round(H*.22),bottom:20,left:0,right:0}:{top:Math.round(H*.44),bottom:Math.round(H*.27),left:0,right:0}};
 const destino=l=>{let h=0;for(const c of l.id)h=(h*31+c.charCodeAt(0))%997;const z=zoomDe(l);return {lng:l.lng,lat:l.lat,zoom:M.vivo?z-.35:Math.min(z,8),pitch:M.vivo?z>13?62:50:32,bearing:(h%90)-45,pad:pad()}};
 
+const VUELO=d=>({vel:d>4e5?1.95:1.75,min:2300,max:7600,cabeceo:4});
+
 async function pelicula(p){
   const t0=$('.tit0',p.el),a=p.L[0],b=p.L[p.L.length-1],el=p.el;let i=0,prev=null;p.i=-1;p.arcos=[];M.arcos.l=[];elegirPin(null);encender(null);barra(p,0,0);$('.ley',el).innerHTML='';$('.lamina',el).innerHTML='';
   /* apertura: el planeta entero y el título */
   t0.innerHTML=`<h2>${esc(S.muestra?'Nuestro Mundo':S.meta.titulo||'Nuestro Mundo')}</h2><p>${esc(p.sub?p.sub:p.L.length>1?`${plural(p.L.length,'lugar','lugares')}, desde el ${fechaLarga(a.fecha).replace(/^\S+ /,'')}`:mayus(fechaLarga(a.fecha)))}</p>`;
-  const c=camMundo();c.pad={top:0,bottom:0,left:0,right:0};c.lng-=26;const P0=plan(camAhora(),c,{min:1100,max:2600,rumbo:false});precargar(a);if((a.fotos||[])[0])foto(a.fotos[0].id);
+  const c=camMundo();c.pad={top:0,bottom:0,left:0,right:0};c.lng-=26;const P0=plan(camAhora(),c,{min:1100,max:2600,rumbo:false});precargar(a);precargarRuta(plan({...c,lng:c.lng+18},destino(a),VUELO(0)));if((a.fotos||[])[0])foto(a.fotos[0].id);
   el.classList.add('abre');let r=await correr(p,P0.ms,k=>M.map.jumpTo(P0.en(k).cam));if(r==='corte')return;
   if(r==='fin')r=await correr(p,2100,k=>M.map.jumpTo({center:[c.lng+26*suave(k)*.7,c.lat]}));if(r==='corte')return;p.salto=0;el.classList.remove('abre');
   while(p.on&&i<p.L.length){p.i=i;const l=p.L[i];r=await vuelo(p,l,prev,i);if(r==='corte')return;if(r!=='salto')r=await estadia(p,l,i);if(r==='corte')return;
@@ -45,7 +47,7 @@ const guardarArcos=p=>{for(const A of M.arcos.l)Object.assign(A,{hasta:1,cola:0,
 
 /* ---------- el vuelo ---------- */
 async function vuelo(p,l,prev,i){const el=p.el,d=prev?distancia(prev,l):0,sig=p.L[i+1];$('.ley',el).classList.remove('on');$('.lamina',el).classList.remove('on');elegirPin(null);precargar(l);if(sig)precargar(sig);for(const f of (l.fotos||[]))foto(f.id);if(sig&&(sig.fotos||[])[0])foto(sig.fotos[0].id);
-  const R=plan(camAhora(),destino(l),{vel:d>4e5?1.95:1.75,min:2300,max:7600,cabeceo:4});let A=null;
+  const R=plan(camAhora(),destino(l),VUELO(d));let A=null;
   if(prev&&d>120){A=Arcos.crear(prev,l,{ancho:2.3,halo:17,alfa:1,color:LUZ,cola:1.15,resto:.5,hasta:.0001});p.arcos.push(A);M.arcos.l=[...p.arcos]}
   const g=$('.guia',el),lejos=d>9e4,tr=$('.tramo',el);g.classList.toggle('lejos',lejos);if(d>900){tr.innerHTML=`${ico(lejos?'avion':'ruta',18)}<span><b>${esc(km(d))}</b> hasta ${esc(d>4e4&&!(l.z&&l.z<13.5)?l.ciudad||l.nombre:l.nombre)}</span>`;tr.classList.add('on')}
   setTimeout(()=>{if(P===p&&p.i===i)encender(l,cat(l.cat).c)},Math.min(900,R.ms*.3));
@@ -59,6 +61,7 @@ async function estadia(p,l,i){const el=p.el,c=cat(l.cat),n=Math.max(1,(l.fotos||
   elegirPin(l.id);onda(l,c.c);la.style.setProperty('--ap',ap);la.style.setProperty('--c',c.c);la.innerHTML=Array.from({length:n},(_,k)=>`<div class="${k?'':'on'}">${marco(l,k)}</div>`).join('');cargar(la);
   ley.innerHTML=`<div class="dd">${disco(l.cat,40)}${D?`<b>Día ${num(D)}</b>`:''}</div><h2>${esc(l.nombre)}</h2><p>${esc(mayus(fechaLarga(l.fecha)))}${zona(l)?`<br>${esc(zona(l))}`:''}</p>${l.nota?`<blockquote>${esc(l.nota)}</blockquote>`:''}`;
   requestAnimationFrame(()=>{la.classList.add('on');ley.classList.add('on')});
+  const sig=p.L[i+1];if(sig)precargarRuta(plan(destino(l),destino(sig),VUELO(distancia(l,sig)))); // mientras se mira este, se baja el camino al próximo
   const ms=4300+Math.min(6000,(l.nota||'').length*48)+(n-1)*2700,b0=M.map.getBearing(),z0=M.map.getZoom(),ca=$$('div',la).filter(x=>x.parentNode===la);let v=0,ult=0;
   return correr(p,ms,(k,t)=>{const dt=(t-ult)/1000;ult=t;v+=(3.4-v)*Math.min(1,dt*1.2);M.map.jumpTo({bearing:M.map.getBearing()+v*dt,zoom:z0+.32*suave(k)});barra(p,i,.34+.66*k);const j=Math.min(n-1,Math.floor(k*n));ca.forEach((x,q)=>x.classList.toggle('on',q===j))})}
 

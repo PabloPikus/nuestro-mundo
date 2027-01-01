@@ -1,7 +1,7 @@
 /* Dónde estamos parados: el mundo, un país o un lugar. Mueve la cámara y avisa a las vistas. */
 import {S,foto} from './datos.js';
 import {M,Ojo,zoomGlobo,cajaPais,pintarVisitados,pintarElegido,encender,nombrePais,merc,desmerc,distancia} from './mapa.js';
-import {volar,frenar,orbitar,Arcos,camAhora} from './vuelo.js';
+import {volar,frenar,orbitar,plan,Arcos,camAhora} from './vuelo.js';
 import {ponerPines,elegirPin} from './pines.js';
 import {cat} from './categorias.js';
 import {ANCHO,BAJA} from './base.js';
@@ -32,8 +32,8 @@ export async function ir(v,o={}){const antes={...V};Object.assign(V,{cc:null,id:
   if(!o.atras&&(antes.k!==V.k||antes.cc!==V.cc||antes.id!==V.id)){const h=V.k==='pais'?'#pais-'+V.cc.toLowerCase():V.k==='lugar'?'#lugar-'+V.id:'#mundo';const e={k:V.k,cc:V.cc,id:V.id};antes.k===V.k&&V.k!=='pais'?history.replaceState(e,'',h):history.pushState(e,'',h)}
   quieto();const l=V.k==='lugar'?lugar(V.id):null;elegirPin(V.id);pintarElegido(V.k==='mundo'?null:V.cc);encender(l,l?cat(l.cat).c:undefined);pintar(antes);
   if(l)for(const f of (l.fotos||[]).slice(0,2))foto(f.id);
-  if(o.sinVolar||!M.map)return;const b=V.k==='mundo'?camMundo():V.k==='pais'?camPais(V.cc):camLugar(l);if(l)precargar(l);
-  const ok=await volar(b,{vel:V.k==='lugar'?2.35:2.5,max:6200,rumbo:V.k==='lugar'});
+  if(o.sinVolar||!M.map)return;const b=V.k==='mundo'?camMundo():V.k==='pais'?camPais(V.cc):camLugar(l);const como={vel:V.k==='lugar'?2.35:2.5,max:6200,rumbo:V.k==='lugar'};if(l)precargar(l);if(V.k!=='mundo')precargarRuta(plan(camAhora(),b,como));
+  const ok=await volar(b,como);
   if(ok&&V.k==='lugar'&&V.id===v.id){parar=orbitar(2.6);tO=setTimeout(quieto,45000)}else if(ok&&V.k==='mundo')mecer()}
 export const volver=()=>{if(V.k==='lugar')return ir(V.cc&&lista().filter(l=>l.cc===V.cc).length>1?{k:'pais',cc:V.cc}:{k:'mundo'});return ir({k:'mundo'})};
 /* en reposo, el planeta se mece apenas */
@@ -41,6 +41,15 @@ export function mecer(){quieto();if(matchMedia('(prefers-reduced-motion:reduce)'
 /* líneas de luz entre un lugar y el siguiente */
 export function trazar(){const l=visibles(),A=[];for(let i=1;i<l.length;i++){const d=distancia(l[i-1],l[i]);if(d<250)continue;A.push(Arcos.crear(l[i-1],l[i],{ancho:1.3,halo:9,alfa:.55,color:[1,.64,.62]}))}if(M.arcos){M.arcos.l=A;M.map.triggerRepaint()}}
 export function refrescar(){if(!M.map)return;pintarVisitados([...new Set(lista().map(l=>l.cc).filter(Boolean))]);ponerPines(visibles());if(!V.jugando)trazar()}
-/* pide por adelantado el mapa del lugar al que se va, así al aterrizar ya está */
-const pedidos=new Set();export function precargar(p){if(!M.vivo)return;const s=M.map.getSource('calles'),u=s&&s.tiles&&s.tiles[0];if(!u)return;const [x,y]=merc(p.lng,p.lat);for(const z of [14,13,11]){const n=2**z,a=Math.floor(x*n),b=Math.floor(y*n),r=z===14?1:0;for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){const q=u.replace('{z}',z).replace('{x}',a+i).replace('{y}',b+j);if(!pedidos.has(q)){pedidos.add(q);fetch(q,{priority:'low'}).catch(()=>pedidos.delete(q))}}}}
+/* ---------- mapas por adelantado ----------
+   Los mosaicos se piden antes de que la cámara llegue, y quedan guardados: así el vuelo no muestra huecos. */
+const pedidos=new Set(),espera=[];let andando=0;
+const sigue=()=>{while(andando<6&&espera.length){const u=espera.shift();andando++;fetch(u,{priority:'low'}).then(r=>r.ok?r.arrayBuffer():0).catch(()=>pedidos.delete(u)).finally(()=>{andando--;sigue()})}};
+function pedir(fuente,z,x,y){const s=M.map.getSource(fuente),t=s&&s.tiles&&s.tiles[0],n=2**z;if(!t||y<0||y>=n)return;const u=t.replace('{z}',z).replace('{x}',((x%n)+n)%n).replace('{y}',y);if(!pedidos.has(u)){pedidos.add(u);espera.push(u)}}
+const bloque=(fuente,z,mx,my,ax,ay)=>{const n=2**z,a=Math.floor(mx*n),b=Math.floor(my*n);for(let i=-ax;i<=ax;i++)for(let j=-ay;j<=ay;j++)pedir(fuente,z,a+i,b+j)};
+/* alrededor de un lugar */
+export function precargar(p){if(!M.vivo||!M.map)return;const m=merc(p.lng,p.lat);bloque('calles',14,...m,1,1);bloque('calles',13,...m,0,1);bloque('calles',12,...m,0,1);sigue()}
+/* a lo largo de un vuelo ya calculado */
+export function precargarRuta(P){if(!M.vivo||!M.map||navigator.connection&&navigator.connection.saveData)return;
+  for(let k=0;k<=14;k++){const c=P.en(k/14).cam,z=c.zoom,m=merc(c.center[0],c.center[1]);if(z>=3.2)bloque('calles',Math.min(14,Math.floor(z)),...m,z<9?0:1,1);if(z>4&&z<11)bloque('satelite',Math.max(4,Math.min(12,Math.round(z+1))),...m,1,2)}sigue()}
 export {Ojo};
