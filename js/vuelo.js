@@ -31,7 +31,7 @@ export function plan(a,b,o={}){
     const pitch=Math.min(mix(a.pitch,d.pitch,e)+c*(o.cabeceo||0),t>=1||t<=0?90:topePitch(z)+(1-c)*30),padding={};for(const l in pb)padding[l]=mix(pa[l],pb[l],e);
     return {u:q.u,cam:{center:[q.lng,q.lat],zoom:z,pitch:lim(pitch,0,72),bearing:giro(giro(a.bearing,d.bearing,e),rum,c**1.3*kr),padding}}}}}
 /* destino: {lng,lat,zoom,pitch,bearing,pad}. o: {ms, arco, alPaso(u,t), vel, curva} */
-export function volar(b,o={}){const yo=++turno,m=M.map;m.stop();const P=plan(camAhora(),b,o);
+export function volar(b,o={}){const yo=++turno,m=M.map;if(!m)return Promise.resolve(false);m.stop();const P=plan(camAhora(),b,o);
   return new Promise(ok=>{M.volando=true;let t0=0;
     const paso=n=>{if(yo!==turno){ok(false);return}if(!t0)t0=n;const t=lim((n-t0)/P.ms,0,1),q=P.en(t);m.jumpTo(q.cam);
       if(o.arco)o.arco.hasta=cabeza(q.u);if(o.alPaso)o.alPaso(q.u,t);

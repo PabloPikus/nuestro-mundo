@@ -58,7 +58,7 @@ async function poner(n,ruta,blob,msg,mio){ // si el otro lo cambió recién, gan
     if(sha)arbol[ruta]=sha;else delete arbol[ruta];await new Promise(r=>setTimeout(r,400*(i+1)))}}
   throw new ErrorNube('otro','No se pudo guardar: volvé a probar en un rato')}
 async function sacar(n,ruta,msg){for(let i=0;i<4;i++){const sha=arbol[ruta]||await n.shaDe(ruta);if(!sha)return anotar(ruta,null);try{await n.borrar(ruta,sha,msg);return anotar(ruta,null)}catch(e){if(e.tipo==='no')return anotar(ruta,null);if(e.tipo!=='choque')throw e;delete arbol[ruta];await new Promise(r=>setTimeout(r,400*(i+1)))}}}
-async function subir(n){const ks=((await DB.keys('cola'))||[]).sort();if(ks.length){S.nube='subiendo';S.pend=ks.length;emitir('nube')}
+async function subir(n){const ks=((await DB.keys('cola'))||[]).sort();if(ks.length){if(S.nube!=='sin')S.nube='subiendo';S.pend=ks.length;emitir('nube')} // sin conexión, no dice «guardando» hasta que algo suba
   const ver=o=>o.t==='meta'?S.meta.mod:o.t==='lugar'?(S.lugares.find(x=>x.id===o.id)||{}).mod:0;
   for(const k of ks){const o=await DB.get('cola',k);if(!o)continue;const antes=ver(o);let otro=null;
     if(o.t==='foto'){const b=await DB.get('fotos',o.id);if(b&&!arbol[`fotos/${o.id}.jpg`])await poner(n,`fotos/${o.id}.jpg`,b,'Foto nueva')}
@@ -67,7 +67,7 @@ async function subir(n){const ks=((await DB.keys('cola'))||[]).sort();if(ks.leng
     else if(o.t==='sacar')await sacar(n,`fotos/${o.id}.jpg`,'Foto borrada');
     else if(o.t==='borrar')await sacar(n,`lugares/${o.id}.json`,'Lugar borrado');
     if(otro||antes===ver(o))await DB.del('cola',k); // si se volvió a editar mientras subía, queda para la próxima vuelta
-    S.pend=(await DB.keys('cola')).length;emitir('nube')}
+    S.nube='subiendo';S.pend=(await DB.keys('cola')).length;emitir('nube')}
   if((await DB.keys('cola')).length)otra=true}
 async function recibir(l){if(!l||!l.id||typeof l.lat!=='number')return;await DB.set('lugares',l.id,l);S.lugares=[...S.lugares.filter(x=>x.id!==l.id),l].sort(orden)}
 /* Trae lo que cambió el otro. Si los dos tocaron lo mismo, queda la edición más nueva.

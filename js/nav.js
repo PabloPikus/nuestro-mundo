@@ -32,7 +32,7 @@ export async function ir(v,o={}){const antes={...V};Object.assign(V,{cc:null,id:
   if(!o.atras&&(antes.k!==V.k||antes.cc!==V.cc||antes.id!==V.id)){const h=V.k==='pais'?'#pais-'+V.cc.toLowerCase():V.k==='lugar'?'#lugar-'+V.id:'#mundo';const e={k:V.k,cc:V.cc,id:V.id};antes.k===V.k&&V.k!=='pais'?history.replaceState(e,'',h):history.pushState(e,'',h)}
   quieto();const l=V.k==='lugar'?lugar(V.id):null;elegirPin(V.id);pintarElegido(V.k==='mundo'?null:V.cc);encender(l,l?cat(l.cat).c:undefined);pintar(antes);
   if(l)for(const f of (l.fotos||[]).slice(0,2))foto(f.id);
-  if(o.sinVolar)return;const b=V.k==='mundo'?camMundo():V.k==='pais'?camPais(V.cc):camLugar(l);if(l)precargar(l);
+  if(o.sinVolar||!M.map)return;const b=V.k==='mundo'?camMundo():V.k==='pais'?camPais(V.cc):camLugar(l);if(l)precargar(l);
   const ok=await volar(b,{vel:V.k==='lugar'?2.35:2.5,max:6200,rumbo:V.k==='lugar'});
   if(ok&&V.k==='lugar'&&V.id===v.id){parar=orbitar(2.6);tO=setTimeout(quieto,45000)}else if(ok&&V.k==='mundo')mecer()}
 export const volver=()=>{if(V.k==='lugar')return ir(V.cc&&lista().filter(l=>l.cc===V.cc).length>1?{k:'pais',cc:V.cc}:{k:'mundo'});return ir({k:'mundo'})};

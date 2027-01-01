@@ -1,5 +1,5 @@
 /* Agregar o editar un lugar: se busca, se elige la categoría, se suma la foto y se guarda. */
-import {$,$$,esc,ico,nodo,uid,hoy,iso,fechaCorta,aviso,toque,ANCHO,BAJA,km,mayus} from './base.js';
+import {$,$$,LS,esc,ico,nodo,uid,hoy,iso,fechaCorta,aviso,toque,ANCHO,BAJA,km,mayus} from './base.js';
 import {S,guardarLugar,borrarLugar,guardarMeta,foto} from './datos.js';
 import {cat,disco,todas,sugerir,BASE,COLORES} from './categorias.js';
 import {CAT} from './iconos.js';
@@ -16,7 +16,10 @@ const cerca=()=>{const l=S.lugares[S.lugares.length-1],z=M.map?M.map.getZoom():0
 
 export function agregar(){if(S.muestra){S.muestra=false;ir({k:'mundo'});refrescar()}soltarCamara();A={l:{nombre:'',cat:'',fecha:hoy(),hora:'',nota:''},fotos:[],tocoFecha:false};abrir();pasoBuscar()}
 export function editar(id){const l=lugar(id);if(!l)return;soltarCamara();A={l:{...l},fotos:(l.fotos||[]).map(f=>({...f})),editar:id,tocoFecha:true};abrir();pasoDatos()}
-function abrir(){const yo=A;A.m=modal({clase:'alta',alCerrar(){if(A!==yo)return;const algo=!yo.editar&&(yo.fotos.length||yo.l.nota||yo.l.lat!==undefined&&yo.l.cat);fin(algo);if(algo)aviso('No se guardó el lugar.',{accion:'Recuperar',ms:8000,fn(){A=yo;abrir();yo.l.lat===undefined?pasoBuscar():pasoDatos()}})}});
+/* borrador: por si el teléfono cierra la app mientras se elige la foto */
+const borrador=()=>{if(A&&!A.editar&&A.l.lat!==undefined)LS.set('borrador',{l:A.l,t:Date.now()})};document.addEventListener('visibilitychange',()=>{if(document.hidden)borrador()});
+export function retomar(l){soltarCamara();A={l,fotos:[],tocoFecha:true};abrir();pasoDatos()}
+function abrir(){const yo=A;A.m=modal({clase:'alta',alCerrar(){LS.del('borrador');if(A!==yo)return;const algo=!yo.editar&&(yo.fotos.length||yo.l.nota||yo.l.lat!==undefined&&yo.l.cat);fin(algo);if(algo)aviso('No se guardó el lugar.',{accion:'Recuperar',ms:8000,fn(){A=yo;abrir();yo.l.lat===undefined?pasoBuscar():pasoDatos()}})}});
   A.m.el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||A!==yo||b.dataset.mx!==undefined||b.dataset.mv!==undefined)return;(yo.paso==='buscar'?clicBuscar:clicDatos)(b,b.dataset)})}
 
 /* ---------- 1. dónde ---------- */
@@ -40,7 +43,7 @@ function tomar(r,nombre){if(!r)return;const l=A.l,viejo=l.nombre&&A.editar;Objec
   if(!l.cat)l.cat=sugerir(r.tipo,l.nombre);pasoDatos()}
 
 /* ---------- marcar en el mapa ---------- */
-function elegirEnMapa(){const yo=A;A.m.el.classList.add('corrida');const m=M.map,z=m.getZoom(),c=cerca();V.alta=true;document.body.classList.add('marcando');mostrarPines(false);
+function elegirEnMapa(){if(!M.map){aviso('Este navegador no puede mostrar el mapa. Buscá la dirección.');return}const yo=A;A.m.el.classList.add('corrida');const m=M.map,z=m.getZoom(),c=cerca();V.alta=true;document.body.classList.add('marcando');mostrarPines(false);
   const b=nodo(`<div class="mirar"><div class="cruz">${ico('pinlleno',46)}<i></i></div><div class="mcaja"><p><b>Mové el mapa</b><span>El punto queda donde está el pin.</span></p><div class="bs"><button class="b" type="button" data-no>Cancelar</button><button class="b p" type="button" data-si disabled>Es acá</button></div></div></div>`);document.body.append(b);
   const pad={top:0,bottom:0,left:0,right:0};volar(A.l.lat?{lng:A.l.lng,lat:A.l.lat,zoom:16,pitch:0,bearing:0,pad}:z<10?{...c,zoom:12.5,pitch:0,bearing:0,pad}:{zoom:z,pitch:0,bearing:0,pad},{max:2600});
   let r=null,n=0,t=0;const mira=()=>{clearTimeout(t);t=setTimeout(async()=>{if(M.volando)return mira();const k=++n,p=m.getCenter(),s=$('.mcaja span',b);if(m.getZoom()<9){$('.mcaja b',b).textContent='Acercate un poco más';s.textContent='Con dos dedos, hasta ver las calles.';$('[data-si]',b).disabled=true;return}
@@ -50,7 +53,7 @@ function elegirEnMapa(){const yo=A;A.m.el.classList.add('corrida');const m=M.map
   b.onclick=e=>{const x=e.target.closest('button');if(!x)return;if(x.dataset.no!==undefined)fuera();else{const q={...r};if(!q.dir&&q.clave!=='amenity'&&q.nombre){q.dir=q.nombre}fuera();tomar(q,A.l.nombre||(['house','house_number','residential','primary','secondary','tertiary','unclassified'].includes(q.tipo)?'':q.nombre))}}}
 
 /* ---------- desde una foto ---------- */
-const pedirFotos=multiple=>new Promise(r=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=multiple;i.style.display='none';document.body.append(i);i.onchange=()=>{r([...i.files]);i.remove()};i.oncancel=()=>{r([]);i.remove()};i.click()});
+const pedirFotos=multiple=>new Promise(r=>{borrador();const i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=multiple;i.style.display='none';document.body.append(i);i.onchange=()=>{r([...i.files]);i.remove()};i.oncancel=()=>{r([]);i.remove()};i.click()});
 async function sumarFotos(fs){let d=null;for(const f of fs.slice(0,12-A.fotos.length)){const p={id:uid(),th:'',cargando:true};A.fotos.push(p);if(A.paso==='datos')pintarFotos();try{const r=await preparar(f);Object.assign(p,{blob:r.blob,w:r.w,h:r.h,th:r.th,url:URL.createObjectURL(r.blob),cargando:false});if(!d&&(r.datos.fecha||r.datos.lat))d=r.datos}catch(e){A.fotos.splice(A.fotos.indexOf(p),1);aviso(e.message,{ms:5000})}if(A&&A.paso==='datos')pintarFotos()}
   if(d&&d.fecha&&!A.tocoFecha&&d.fecha<=hoy()&&d.fecha!==A.l.fecha){A.l.fecha=d.fecha;A.l.hora=d.hora||'';if(A.paso==='datos')pintarFecha(true)}return d}
 async function desdeFoto(){const fs=await pedirFotos(true);if(!fs.length||!A)return;const r=$('#res',A.m.el);r.innerHTML='<p class="nada">Leyendo la foto…</p>';const d=await sumarFotos(fs);if(!A)return;

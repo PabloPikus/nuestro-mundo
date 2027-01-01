@@ -5,7 +5,7 @@ import {M,Ojo,crear,paisEn,menosMov} from './mapa.js';
 import {iniciarPines,cuadroPines} from './pines.js';
 import {V,ir,volver,lista,visibles,lugar,refrescar,alPintar,camMundo,soltarCamara,mecer} from './nav.js';
 import {iniciarVistas,pintarTodo,riel,filtrar,historia,visor,cargar,hojaDetalle} from './vistas.js';
-import {agregar,editar} from './alta.js';
+import {agregar,editar,retomar} from './alta.js';
 import {reproducir,cerrarPlay,terminar,jugando} from './play.js';
 import {nosotros,bienvenida,unirse} from './ajustes.js';
 import {modal,atrasModal,hayModal} from './modal.js';
@@ -24,16 +24,19 @@ async function arrancar(){
   estrellas();await iniciar();iniciarVistas();alPintar(pintarTodo);pintarTodo();
   const vivo=!window.claude,c=camMundo.length!==undefined?{lng:-60,lat:-20}:{};let map;
   try{map=await crear($('#mapa'),{vivo,centro:[c.lng-50,c.lat],zoom:.9})}
-  catch(e){console.error(e);$('#mapa').innerHTML='<p class="sinmapa">Este navegador no puede mostrar el globo. Actualizalo o abrí la app en otro.</p>';document.body.classList.add('listo');return}
-  let n=0;M.arcos.alDibujar=()=>{cuadroPines();halo();if(++n%12===0){credito();centrar()}};
+  catch(e){console.error(e);$('#mapa').innerHTML='<p class="sinmapa">Este navegador no puede mostrar el globo. Los lugares y la historia se ven igual; para el mapa, actualizalo o abrí la app en otro.</p>'}
+  if(map){let n=0;M.arcos.alDibujar=()=>{cuadroPines();halo();if(++n%12===0){credito();centrar()}};
   iniciarPines(ids=>{toque();if(ids.length===1){ir({k:'lugar',id:ids[0]});return}const l=ids.map(lugar).filter(Boolean),cc=[...new Set(l.map(x=>x.cc))];if(V.k==='mundo'&&cc.length===1&&M.map.getZoom()<7)ir({k:'pais',cc:cc[0]});else acercar(l)});
   map.on('click',e=>{if(V.jugando||V.alta||e.originalEvent.target.closest&&e.originalEvent.target.closest('.pin'))return;if(hayModal())return;if(V.k==='lugar'){const h=hojaDetalle();if(!ANCHO.matches)h.ir(h.i===0?1:0);return}if(map.getZoom()>7.6)return;const cc=paisEn(e.lngLat.lng,e.lngLat.lat);if(cc&&cc!=='AQ'&&!(V.k==='pais'&&V.cc===cc)){toque();ir({k:'pais',cc})}});
   let tm=0;const suelta=e=>{if(!e.originalEvent||V.jugando)return;soltarCamara();clearTimeout(tm);if(V.k==='lugar'&&!ANCHO.matches){const h=hojaDetalle();if(h.abierta&&h.i>0)h.ir(0)}};for(const t of ['dragstart','zoomstart','rotatestart','pitchstart'])map.on(t,suelta);
   map.on('moveend',e=>{if(!e.originalEvent)return;clearTimeout(tm);tm=setTimeout(()=>{if(V.k==='mundo'&&!hayModal()&&!V.alta&&!V.jugando&&map.getZoom()<3.4)mecer()},9000)});
-  map.getCanvas().addEventListener('webglcontextlost',()=>setTimeout(()=>{if(document.hidden)return;location.reload()},1500));
-  refrescar();await Promise.race([M.listo,espera(2600)]);document.body.classList.add('listo');
+  /* si el teléfono le saca la memoria al mapa, se vuelve a cargar; nunca en medio de un lugar sin guardar */
+  map.getCanvas().addEventListener('webglcontextlost',()=>{const t=setInterval(()=>{if(document.hidden||hayModal()||V.alta)return;clearInterval(t);location.reload()},1200)});
+  refrescar();await Promise.race([M.listo,espera(2600)])}
+  document.body.classList.add('listo');
   history.replaceState({k:'mundo'},'',inv?location.hash:'#mundo');ir({k:'mundo'},{atras:true});
   if(inv)unirse(inv,()=>{pintarTodo();refrescar();ir({...V},{atras:true})});else if(!LS.get('visto')&&!S.meta.mod&&!S.lugares.length)setTimeout(()=>bienvenida(()=>pintarTodo()),1500);
+  else{const b=LS.get('borrador');LS.del('borrador');if(b&&Date.now()-b.t<36e5)setTimeout(()=>aviso('Quedó un lugar sin guardar.',{accion:'Seguir',ms:12000,fn:()=>retomar(b.l)}),900)}
   latir()}
 import {volar} from './vuelo.js';import {encuadre,margen} from './nav.js';
 const acercar=l=>{const p=margen(V.k);soltarCamara();const e=encuadre(l,p,16.5);volar({...e,zoom:Math.max(e.zoom,M.map.getZoom()+1),pitch:e.zoom>11?45:M.map.getPitch(),bearing:M.map.getBearing(),pad:p},{max:3200,rumbo:false})};

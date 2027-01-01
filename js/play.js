@@ -9,7 +9,7 @@ import {V,ir,visibles,camMundo,encuadre,zoomDe,refrescar,soltarCamara,precargar,
 import {dia,zona,marco,cargar,resumen} from './vistas.js';
 let P=null;export const jugando=()=>!!P;
 const LUZ=[1,.66,.62];
-export function reproducir(){if(P)return;const L=visibles().filter(l=>V.k!=='pais'||l.cc===V.cc);if(!L.length){aviso('Primero agreguen un lugar.');return}
+export function reproducir(){if(P)return;const L=visibles().filter(l=>V.k!=='pais'||l.cc===V.cc);if(!L.length){aviso('Primero agreguen un lugar.');return}if(!M.map){aviso('Este navegador no puede mostrar el mapa. La historia está en «Historia».',{ms:5000});return}
   toque();soltarCamara();const sub=V.filtro?cat(V.filtro).n:V.k==='pais'?nombrePais(V.cc):'';V.jugando=true;document.body.classList.add('jugando');
   const el=nodo(`<div class="play" role="dialog" aria-label="Nuestra historia"><div class="barras">${L.map(()=>'<i><u></u></i>').join('')}</div><div class="mandos"><button type="button" class="red" data-pausa aria-label="Pausa">${ico('pausa',20)}</button><button type="button" class="red" data-fin aria-label="Cerrar">${ico('cerrar',20)}</button></div><div class="lamina"></div><div class="ley" aria-live="polite"></div><div class="tramo"></div><div class="guia"><i class="punta"></i>${ico('avion',30)}</div><div class="tit0"></div><div class="final" hidden></div></div>`);
   document.body.append(el);P={el,L,sub,on:true,pausa:false,salto:0,i:-1,arcos:[]};history.pushState({...(history.state||{}),play:1},'');
