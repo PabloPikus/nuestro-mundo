@@ -1,0 +1,47 @@
+# Nuestro Mundo · notas para seguir trabajando
+
+App para dos personas: los lugares a los que fueron juntos, en un globo con los países. Todo en español rioplatense (voseo), oraciones con mayúscula solo al principio.
+
+## Reglas que no se rompen
+
+- **Acá no entra ningún dato personal.** Este repositorio es público. Los lugares y las fotos van en otro repositorio, privado (`<usuario>/nuestro-mundo-datos`), y la clave para llegar a él la pega cada persona en la app. Nunca escribir claves, nombres reales ni fotos en el código, los ejemplos, las pruebas o los mensajes de los commits.
+- La historia de ejemplo (`js/ejemplo.js`) es inventada, va marcada como ejemplo y no se guarda.
+- Después de tocar cualquier archivo de la app: `node tools/armar.mjs`. Eso cambia la versión de `sw.js`; sin ese paso los teléfonos siguen con la versión anterior.
+
+## Cómo probarla
+
+`python3 -m http.server` en la raíz y abrir `http://localhost:8000`. El service worker solo se activa en https o con `?sw=1`.
+La política de seguridad (CSP) está en `index.html`: un servicio nuevo hay que sumarlo ahí.
+
+## Mapa de archivos
+
+| Archivo | Qué hace |
+| --- | --- |
+| `js/app.js` | Arranque, botones, «atrás», actualización de versión |
+| `js/datos.js` | Estado (`S`), base del teléfono (IndexedDB), cola de cambios y mezcla con la copia compartida |
+| `js/nube.js` | API de GitHub. Se niega a usar un repositorio público |
+| `js/nav.js` | Vista actual (mundo, país, lugar), encuadres, líneas entre lugares |
+| `js/mapa.js`, `js/estilo.js` | MapLibre, estilo nocturno, países, edificios que se encienden |
+| `js/arcos.js`, `js/vuelo.js` | Arcos en 3D y cámara de los vuelos |
+| `js/pines.js` | Pines en HTML, agrupados cuando se tapan |
+| `js/vistas.js`, `js/hoja.js`, `js/modal.js` | Cabecera, tarjetas, detalle, historia, visor, ventanas |
+| `js/alta.js`, `js/buscar.js`, `js/fotos.js` | Agregar y editar, buscador, lectura y achique de fotos |
+| `js/play.js` | La película: recorre los lugares en orden |
+| `js/ajustes.js`, `js/ios.js` | Nosotros, conexión, invitación, instalación |
+| `tools/` | `armar.mjs` (versión), `iconos.mjs`, `mundo.py`, `paises.mjs` |
+
+## Datos
+
+Cada lugar es un archivo `lugares/<id>.json`; cada foto, `fotos/<id>.jpg` (hasta 1800 px); nombres, fecha y categorías propias, `mundo.json`. Un archivo por lugar permite que los dos carguen a la vez sin pisarse. Si los dos editan lo mismo, queda la edición más nueva (`mod`).
+
+Primero se guarda en el teléfono y después se sube. La cola (`cola` en IndexedDB) tiene prefijos para el orden: fotos, datos generales, lugares, fotos borradas, lugares borrados. Cada 12 segundos se pregunta si hay algo nuevo, con ETag.
+
+GitHub puede tardar unos segundos en mostrar lo recién guardado. Por eso `traer()` nunca pisa ni borra algo que este teléfono acaba de escribir; vuelve a mirar.
+
+## Detalles que costaron
+
+- **iPhone:** lo guardado en Safari no pasa a la app instalada. El ícono tiene que llevar la conexión en la dirección (`#unirse=…`), y por eso en iOS se usa `ios.webmanifest`, sin `start_url`. Esa dirección se pone solo mientras está abierta la ventana «Instalarla».
+- **Photon** (buscador) no acepta `lang=es`; va `lang=default`. Si se le pide muy seguido, corta. Por eso la búsqueda espera a que se deje de escribir.
+- El mapa no usa `glyphs`: los nombres se dibujan con las tipografías locales «Mapa semibold» y «Mapa medium» definidas en el CSS.
+- Los arcos calculan la proyección en la CPU con doble precisión; en la GPU tiemblan al acercarse.
+- Las clases del CSS son cortas y compartidas: antes de crear una, buscarla.
