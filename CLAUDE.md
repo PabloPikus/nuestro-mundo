@@ -45,3 +45,8 @@ GitHub puede tardar unos segundos en mostrar lo recién guardado. Por eso `traer
 - El mapa no usa `glyphs`: los nombres se dibujan con las tipografías locales «Mapa semibold» y «Mapa medium» definidas en el CSS.
 - Los arcos calculan la proyección en la CPU con doble precisión; en la GPU tiemblan al acercarse.
 - Las clases del CSS son cortas y compartidas: antes de crear una, buscarla.
+- **Dos vistas de cerca:** la ciudad de noche, o el paisaje satelital para naturaleza, playas y pueblos (`esPaisaje` en `js/nav.js`, `PAISAJE` en `js/estilo.js`). Se cambia con la cámara alta, a mitad del vuelo.
+- **Mosaicos por adelantado:** `precargarRuta` pide los mapas que va a cruzar la cámara. Mientras se mira un lugar en Play, ya baja el camino al siguiente.
+- **Fotos en la base del teléfono:** van como datos crudos (ArrayBuffer). La base de Safari no acepta archivos en una ventana privada.
+- **Celular acostado** usa la misma distribución que la computadora: la condición de `ANCHO` en `js/base.js` tiene que ser igual a la de `css/app.css`.
+- Para probar con el motor de Safari en Linux: paquete `webkit2gtk-driver` y Selenium (`webdriver.WebKitGTK`, binario `MiniBrowser`).

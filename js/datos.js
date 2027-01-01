@@ -27,7 +27,7 @@ export const ponerYo=y=>{S.yo=y;LS.set('yo',y);emitir('meta')};
 const encolar=async(k,v)=>{await DB.set('cola',k,v);S.pend=(await DB.keys('cola')).length;if(S.con)sincronizar();else emitir('nube')};
 export async function guardarLugar(l,blobs={}){
   const ahora=Date.now(),n={...l,id:l.id||uid(),mod:ahora,creado:l.creado||ahora,por:l.por||S.yo||'a'};
-  for(const f of n.fotos||[])if(blobs[f.id]){await DB.set('fotos',f.id,blobs[f.id]);await DB.set('cola','1foto:'+f.id,{t:'foto',id:f.id})}
+  for(const f of n.fotos||[])if(blobs[f.id]){await guardarFoto(f.id,blobs[f.id]);await DB.set('cola','1foto:'+f.id,{t:'foto',id:f.id})}
   const viejo=S.lugares.find(x=>x.id===n.id);await DB.set('lugares',n.id,n);S.lugares=[...S.lugares.filter(x=>x.id!==n.id),n].sort(orden);emitir('lugares');
   if(viejo)for(const f of viejo.fotos||[])if(!(n.fotos||[]).some(g=>g.id===f.id))await sacarFoto(f.id);
   await encolar('3lugar:'+n.id,{t:'lugar',id:n.id});return n}
@@ -36,11 +36,13 @@ export async function borrarLugar(id){const l=S.lugares.find(x=>x.id===id);if(!l
 export async function guardarMeta(p){S.meta={...S.meta,...p,mod:Date.now()};await DB.set('kv','meta',S.meta);emitir('meta');await encolar('2meta',{t:'meta'})}
 
 /* ---------- fotos ---------- */
+/* se guardan como datos crudos: la base de Safari no acepta archivos en una ventana privada */
+const guardarFoto=async(id,b)=>DB.set('fotos',id,await b.arrayBuffer());
+const leerFoto=async id=>{const b=await DB.get('fotos',id);return b?b instanceof Blob?b:new Blob([b],{type:'image/jpeg'}):null};
 const urls=new Map(),pidiendo=new Map();
 export async function foto(id){if(urls.has(id))return urls.get(id);if(pidiendo.has(id))return pidiendo.get(id);
-  const p=(async()=>{let b=await DB.get('fotos',id);if(!b&&nube){const sha=arbol[`fotos/${id}.jpg`]||await nube.shaDe(`fotos/${id}.jpg`);if(sha){b=new Blob([await nube.leer(sha)],{type:'image/jpeg'});await DB.set('fotos',id,b).catch(()=>{})}}
+  const p=(async()=>{let b=await leerFoto(id);if(!b&&nube){const sha=arbol[`fotos/${id}.jpg`]||await nube.shaDe(`fotos/${id}.jpg`);if(sha){b=new Blob([await nube.leer(sha)],{type:'image/jpeg'});await guardarFoto(id,b).catch(()=>{})}}
     if(!b)return null;const u=URL.createObjectURL(b);urls.set(id,u);return u})().catch(()=>null).finally(()=>pidiendo.delete(id));pidiendo.set(id,p);return p}
-export const fotoBlob=id=>DB.get('fotos',id);
 /* baja de a poco las fotos que faltan, para verlas sin conexión */
 let bajando=false;async function bajarFotos(){if(bajando||!nube||navigator.connection&&navigator.connection.saveData)return;bajando=true;try{const ya=new Set(await DB.keys('fotos'));for(const l of [...S.lugares].reverse())for(const f of l.fotos||[])if(!ya.has(f.id)&&arbol[`fotos/${f.id}.jpg`]){if(document.hidden)return;await foto(f.id);await new Promise(r=>setTimeout(r,250))}}finally{bajando=false}}
 
@@ -61,7 +63,7 @@ async function sacar(n,ruta,msg){for(let i=0;i<4;i++){const sha=arbol[ruta]||awa
 async function subir(n){const ks=((await DB.keys('cola'))||[]).sort();if(ks.length){if(S.nube!=='sin')S.nube='subiendo';S.pend=ks.length;emitir('nube')} // sin conexión, no dice «guardando» hasta que algo suba
   const ver=o=>o.t==='meta'?S.meta.mod:o.t==='lugar'?(S.lugares.find(x=>x.id===o.id)||{}).mod:0;
   for(const k of ks){const o=await DB.get('cola',k);if(!o)continue;const antes=ver(o);let otro=null;
-    if(o.t==='foto'){const b=await DB.get('fotos',o.id);if(b&&!arbol[`fotos/${o.id}.jpg`])await poner(n,`fotos/${o.id}.jpg`,b,'Foto nueva')}
+    if(o.t==='foto'){const b=await leerFoto(o.id);if(b&&!arbol[`fotos/${o.id}.jpg`])await poner(n,`fotos/${o.id}.jpg`,b,'Foto nueva')}
     else if(o.t==='meta'){otro=await poner(n,'mundo.json',JSONB(S.meta),'Datos del mundo',S.meta);if(otro){S.meta={...META0,...otro};await DB.set('kv','meta',S.meta);emitir('meta')}}
     else if(o.t==='lugar'){const l=S.lugares.find(x=>x.id===o.id);if(l){otro=await poner(n,`lugares/${l.id}.json`,JSONB(l),'Lugar: '+l.nombre,l);if(otro){await recibir(otro);emitir('lugares')}}}
     else if(o.t==='sacar')await sacar(n,`fotos/${o.id}.jpg`,'Foto borrada');

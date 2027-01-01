@@ -62,6 +62,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
   else if(d.ver!==undefined)visor(lugar(V.id),+d.ver);
   else if(d.ejemplo!==undefined){toque();S.muestra=true;V.filtro=null;pintarTodo();refrescar();ir({k:'mundo'},{atras:true});setTimeout(()=>{if(S.muestra)reproducir()},1500)}
   else if(d.salir!==undefined){S.muestra=false;V.filtro=null;pintarTodo();refrescar();ir({k:'mundo'})}});
+/* fecha u hora sin completar: se ve más apagada (algunos iPhone muestran ahí el día de hoy) */
+document.addEventListener('input',e=>{const t=e.target;if(t.type==='date'||t.type==='time')t.toggleAttribute('data-v',!!t.value)});
 /* si hay una ventana abierta, primero se cierra y después se hace lo que se pidió */
 function cerrarVentanas(f){const m=$$('.modal');if(!m.length||!hayModal()){f();return}const st=history.state||{},n=st.modal||0;if(n){const h=()=>{removeEventListener('popstate',h);setTimeout(f,40)};addEventListener('popstate',h);history.go(-n)}else f()}
 addEventListener('popstate',e=>{const s=e.state;if(jugando()&&!(s&&s.play)){terminar();history.replaceState({k:'mundo'},'','#mundo');return}if(atrasModal(s))return;if(s&&s.modal)return;ir(s&&s.k?{k:s.k,cc:s.cc||null,id:s.id||null}:{k:'mundo'},{atras:true})});
