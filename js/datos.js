@@ -89,7 +89,9 @@ async function traer(n){const a=await n.arbol();if(!a)return;const cola=new Set(
   await DB.set('kv','arbol',arbol);if(km)emitir('meta');if(k)emitir('lugares')}
 export async function conectar({repo,token,rama}){const n=new Nube({repo,token,rama});await n.probar();nube=n;S.con={repo,token,rama:n.rama};LS.set('con',S.con);S.nube='ok';
   /* lo que ya estaba cargado en este celular se suma a la copia compartida */
-  const a=await n.arbol()||{};if(!a['mundo.json']&&S.meta.mod)await DB.set('cola','2meta',{t:'meta'});for(const l of S.lugares)if(!a[`lugares/${l.id}.json`]&&!arbol[`lugares/${l.id}.json`]){for(const f of l.fotos||[])if(!a[`fotos/${f.id}.jpg`])await DB.set('cola','1foto:'+f.id,{t:'foto',id:f.id});await DB.set('cola','3lugar:'+l.id,{t:'lugar',id:l.id})}
+  const a=await n.arbol()||{};/* los nombres y la fecha que ya comparten valen más que los que se hayan escrito acá antes de conectarla */
+  if(a['mundo.json']&&!arbol['mundo.json']&&S.meta.mod){S.meta={...S.meta,mod:0};await DB.set('kv','meta',S.meta);await DB.del('cola','2meta')}
+  if(!a['mundo.json']&&S.meta.mod)await DB.set('cola','2meta',{t:'meta'});for(const l of S.lugares)if(!a[`lugares/${l.id}.json`]&&!arbol[`lugares/${l.id}.json`]){for(const f of l.fotos||[])if(!a[`fotos/${f.id}.jpg`])await DB.set('cola','1foto:'+f.id,{t:'foto',id:f.id});await DB.set('cola','3lugar:'+l.id,{t:'lugar',id:l.id})}
   n.cab='';n.etag='';emitir('nube');return sincronizar()}
 export function desconectar(){nube=null;S.con=null;LS.del('con');S.nube='local';emitir('nube')}
 /* revisa cada tanto si el otro agregó algo */

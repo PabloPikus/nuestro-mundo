@@ -40,7 +40,7 @@ GitHub puede tardar unos segundos en mostrar lo recién guardado. Por eso `traer
 
 ## Detalles que costaron
 
-- **iPhone:** lo guardado en Safari no pasa a la app instalada. El ícono tiene que llevar la conexión en la dirección (`#unirse=…`), y por eso en iOS se usa `ios.webmanifest`, sin `start_url`. Esa dirección se pone solo mientras está abierta la ventana «Instalarla».
+- **iPhone:** lo guardado en Safari o en Chrome no pasa a la app instalada: el ícono solo recuerda la dirección con la que se agregó. Por eso en iOS se usa `ios.webmanifest`, sin `start_url`, y mientras falte agregarla a inicio la dirección lleva la conexión (`#unirse=…`): ver `direccion()` en `js/ajustes.js`. Se ve el cartel «Falta agregarla a inicio»; al cerrarlo, la dirección queda limpia. `js/ios.js` la pone apenas empieza a cargar, antes de que Safari lea la dirección. Toda dirección nueva pasa por `dir()` (`js/base.js`). Si la dirección se limpia antes de tiempo, quien copia el enlace de la barra o usa «Compartir» termina con un ícono sin conectar.
 - **Photon** (buscador) no acepta `lang=es`; va `lang=default`. Si se le pide muy seguido, corta. Por eso la búsqueda espera a que se deje de escribir.
 - El mapa no usa `glyphs`: los nombres se dibujan con las tipografías locales «Mapa semibold» y «Mapa medium» definidas en el CSS.
 - Los arcos calculan la proyección en la CPU con doble precisión; en la GPU tiemblan al acercarse.

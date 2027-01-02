@@ -7,6 +7,8 @@ export const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 export const nodo=html=>{const t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstElementChild};
 export const ico=(n,t=22,k='')=>`<svg class="ico ${k}" width="${t}" height="${t}" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="${UI[n]||CAT[n]||''}"/></svg>`;
 export const LS={get(k,d=null){try{const v=localStorage.getItem('nm.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('nm.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('nm.'+k)}catch(e){}}};
+/* La dirección que muestra el navegador. En el iPhone, mientras falte agregarla a inicio, lleva la conexión adentro: ver «direccion» en ajustes.js. */
+export const DIR={lleva:''},dir=h=>DIR.lleva||h;
 export const uid=()=>{const a=crypto.getRandomValues(new Uint8Array(9));return Date.now().toString(36)+[...a].map(x=>(x%36).toString(36)).join('')};
 export const espera=ms=>new Promise(r=>setTimeout(r,ms));
 export const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;

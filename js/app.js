@@ -1,5 +1,5 @@
 /* Arranque y botones. */
-import {$,$$,LS,aviso,ANCHO,toque,espera,INSTALADA,IOS,ico} from './base.js';
+import {$,$$,LS,aviso,ANCHO,toque,espera,INSTALADA,IOS,ico,dir} from './base.js';
 import {S,iniciar,oir,latir,leerEnlace} from './datos.js';
 import {M,Ojo,crear,paisEn,menosMov} from './mapa.js';
 import {iniciarPines,cuadroPines} from './pines.js';
@@ -7,7 +7,7 @@ import {V,ir,volver,lista,visibles,lugar,refrescar,alPintar,camMundo,soltarCamar
 import {iniciarVistas,pintarTodo,riel,filtrar,historia,visor,cargar,hojaDetalle} from './vistas.js';
 import {agregar,editar,retomar,fotoDirecta} from './alta.js';
 import {reproducir,cerrarPlay,terminar,jugando} from './play.js';
-import {nosotros,bienvenida,unirse} from './ajustes.js';
+import {nosotros,bienvenida,unirse,direccion,instalar,tengoInvitacion} from './ajustes.js';
 import {modal,atrasModal,hayModal} from './modal.js';
 const inv=leerEnlace(location.hash);
 
@@ -34,7 +34,7 @@ async function arrancar(){
   map.getCanvas().addEventListener('webglcontextlost',()=>{const t=setInterval(()=>{if(document.hidden||hayModal()||V.alta)return;clearInterval(t);location.reload()},1200)});
   refrescar();await Promise.race([M.listo,espera(2600)])}
   document.body.classList.add('listo');
-  history.replaceState({k:'mundo'},'',inv?location.hash:'#mundo');ir({k:'mundo'},{atras:true});
+  history.replaceState({k:'mundo'},'',inv?location.hash:'#mundo');if(!inv)direccion();ir({k:'mundo'},{atras:true});
   if(inv)unirse(inv,()=>{pintarTodo();refrescar();ir({...V},{atras:true})});else if(!LS.get('visto')&&!S.meta.mod&&!S.lugares.length)setTimeout(()=>bienvenida(()=>pintarTodo()),1500);
   else{const b=LS.get('borrador');LS.del('borrador');if(b&&Date.now()-b.t<36e5)setTimeout(()=>aviso('Quedó un lugar sin guardar.',{accion:'Seguir',ms:12000,fn:()=>retomar(b.l)}),900)}
   latir()}
@@ -52,6 +52,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
   else if(d.play!==undefined)cerrarVentanas(reproducir);
   else if(d.historia!==undefined){toque();verHistoria()}
   else if(d.nosotros!==undefined){toque();nosotros()}
+  else if(d.tengo!==undefined){toque();tengoInvitacion('Ya la tenemos en otro lado')}
+  else if(d.instalar!==undefined){toque();instalar()}
+  else if(d.yaesta!==undefined){toque();LS.set('inicio',1);direccion();aviso('Si la querés agregar después, está en «Nosotros».')}
   else if(d.volver!==undefined){toque();volver()}
   else if(d.mundo!==undefined){toque();ir({k:'mundo'})}
   else if(d.pais!==undefined){toque();ir({k:'pais',cc:d.pais})}
@@ -66,7 +69,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
 document.addEventListener('input',e=>{const t=e.target;if(t.type==='date'||t.type==='time')t.toggleAttribute('data-v',!!t.value)});
 /* si hay una ventana abierta, primero se cierra y después se hace lo que se pidió */
 function cerrarVentanas(f){const m=$$('.modal');if(!m.length||!hayModal()){f();return}const st=history.state||{},n=st.modal||0;if(n){const h=()=>{removeEventListener('popstate',h);setTimeout(f,40)};addEventListener('popstate',h);history.go(-n)}else f()}
-addEventListener('popstate',e=>{const s=e.state;if(jugando()&&!(s&&s.play)){terminar();history.replaceState({k:'mundo'},'','#mundo');return}if(atrasModal(s))return;if(s&&s.modal)return;ir(s&&s.k?{k:s.k,cc:s.cc||null,id:s.id||null}:{k:'mundo'},{atras:true})});
+addEventListener('popstate',e=>{const s=e.state;if(jugando()&&!(s&&s.play)){terminar();history.replaceState({k:'mundo'},'',dir('#mundo'));return}if(atrasModal(s))return;if(s&&s.modal)return;ir(s&&s.k?{k:s.k,cc:s.cc||null,id:s.id||null}:{k:'mundo'},{atras:true})});
+addEventListener('popstate',()=>direccion());
 addEventListener('keydown',e=>{if(e.defaultPrevented||hayModal()||jugando()||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='Escape'&&V.k!=='mundo')volver();else if(e.key==='n'||e.key==='+')agregar();else if(e.key===' '&&document.activeElement===document.body){e.preventDefault();reproducir()}
   else if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&V.k==='lugar'){const l=visibles(),i=l.findIndex(x=>x.id===V.id)+(e.key==='ArrowRight'?1:-1);if(l[i])ir({k:'lugar',id:l[i].id})}});
 let tr=0;addEventListener('resize',()=>{clearTimeout(tr);tr=setTimeout(()=>{estrellas();const h=hojaDetalle();if(h)h.ajustar();if(M.map&&!hayModal()&&!V.jugando&&!V.alta){pintarTodo();ir({...V},{atras:true})}},260)});

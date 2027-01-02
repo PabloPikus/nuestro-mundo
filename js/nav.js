@@ -4,7 +4,7 @@ import {M,Ojo,paisaje,zoomGlobo,cajaPais,pintarVisitados,pintarElegido,encender,
 import {volar,frenar,orbitar,plan,Arcos,camAhora} from './vuelo.js';
 import {ponerPines,elegirPin} from './pines.js';
 import {cat} from './categorias.js';
-import {ANCHO,BAJA} from './base.js';
+import {ANCHO,BAJA,dir} from './base.js';
 import {MUESTRA} from './ejemplo.js';
 export const V={k:'mundo',cc:null,id:null,filtro:null,jugando:false,alta:false};
 export const lista=()=>S.muestra?MUESTRA:S.lugares;
@@ -32,7 +32,7 @@ let parar=null;const quieto=()=>{if(parar){parar();parar=null}clearTimeout(tO)};
 export function soltarCamara(){quieto();frenar()}
 /* o: {atras: viene del botón atrás, sinVolar} */
 export async function ir(v,o={}){const antes={...V};Object.assign(V,{cc:null,id:null},v);if(V.k==='lugar'){const l=lugar(V.id);if(!l){V.k='mundo';V.id=null}else V.cc=l.cc}
-  if(!o.atras&&(antes.k!==V.k||antes.cc!==V.cc||antes.id!==V.id)){const h=V.k==='pais'?'#pais-'+V.cc.toLowerCase():V.k==='lugar'?'#lugar-'+V.id:'#mundo';const e={k:V.k,cc:V.cc,id:V.id};antes.k===V.k&&V.k!=='pais'?history.replaceState(e,'',h):history.pushState(e,'',h)}
+  if(!o.atras&&(antes.k!==V.k||antes.cc!==V.cc||antes.id!==V.id)){const h=V.k==='pais'?'#pais-'+V.cc.toLowerCase():V.k==='lugar'?'#lugar-'+V.id:'#mundo';const e={k:V.k,cc:V.cc,id:V.id};antes.k===V.k&&V.k!=='pais'?history.replaceState(e,'',dir(h)):history.pushState(e,'',dir(h))}
   quieto();const l=V.k==='lugar'?lugar(V.id):null;elegirPin(V.id);pintarElegido(V.k==='mundo'?null:V.cc);encender(l,l?cat(l.cat).c:undefined);pintar(antes);
   if(l)for(const f of (l.fotos||[]).slice(0,2))foto(f.id);
   if(o.sinVolar||!M.map)return;const b=V.k==='mundo'?camMundo():V.k==='pais'?camPais(V.cc):camLugar(l);const como={vel:V.k==='lugar'?2.35:2.5,max:6200,rumbo:V.k==='lugar'};if(l)precargar(l);const pa=esPaisaje(l);if(V.k!=='mundo')precargarRuta(plan(camAhora(),b,como),pa);
