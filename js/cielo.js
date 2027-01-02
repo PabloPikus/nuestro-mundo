@@ -22,6 +22,7 @@ function mejorVista(c,d){const P=[],alto=v=>Math.exp(-(((altura(v)-27)/19)**2));
   P.push([aplicar(c.m,...CRUZ),2.3],[aplicar(c.m,...ORION),2.1]);for(let i=0;i<46;i++)P.push([aplicar(c.m,...ecuatorial(d.E.ra[i],d.E.de[i])),.42*Math.pow(10,-.12*d.E.mag[i])]);
   let m=-1,a=0;for(let z=0;z<360;z+=5){let s=0;for(const [v,w] of P){if(v[2]<.05)continue;const k=((rumbo(v)-z+540)%360)-180;s+=w*alto(v)*Math.exp(-((k/17)**2))}if(s>m){m=s;a=z}}return a}
 
+const frase=(c,va)=>{const v=aplicar(c.m,...CRUZ);return relato(c,{alt:altura(v),az:rumbo(v)},va)};
 const titulo=(l,va)=>va?l.plan?'Así va a estar el cielo':'El cielo de esta noche':'El cielo de esa noche';
 /* ---------- tarjeta en la ficha del lugar: las estrellas y la Luna de esa noche ---------- */
 export async function tarjeta(b,l){const d=await datos();if(!b.isConnected)return;const N=noche(l),c=cielo(N.t,l.lat,l.lng),z=mejorVista(c,d),cv=$('canvas',b),q=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(!w)return;cv.width=w*q;cv.height=h*q;const x=cv.getContext('2d');x.scale(q,q);
@@ -45,11 +46,11 @@ export async function mirarCielo(l){if(C||!l)return;toque();let d;try{d=await da
   const N=noche(l),c=cielo(N.t,l.lat,l.lng),az=mejorVista(c,d),color=l.plan?HOLO:cat(l.cat).c,va=N.t>Date.now(),tit=titulo(l,va);
   const el=nodo(`<div class="cielo" role="dialog" aria-modal="true" aria-label="${tit}"><div class="bruma"></div><div class="rotulos" aria-hidden="true"></div><div class="tope"><button class="red" type="button" data-salirc aria-label="Volver al lugar">${ico('atras',22)}</button><div class="tit"><h2>${tit}</h2><p>${esc(mayus(fechaLarga(l.fecha)))}</p></div></div>
    <div class="lados"><button class="red" type="button" data-lineas aria-pressed="true" aria-label="Constelaciones">${ico('lineas',21)}</button>${'DeviceOrientationEvent' in window&&matchMedia('(pointer:coarse)').matches?`<button class="red" type="button" data-mover aria-pressed="false" aria-label="Mirar moviendo el celular">${ico('mover',21)}</button>`:''}</div>
-   <div class="abajo"><div class="dichos"><p class="rel">${esc(relato(c,{alt:altura(aplicar(c.m,...CRUZ)),az:rumbo(aplicar(c.m,...CRUZ))},va))}</p><p class="dato" role="status"></p></div><div class="hora"><button class="red" type="button" data-pasar aria-label="Ver pasar la noche">${ico('play',18)}</button><label><output></output><input type="range" min="0" max="1000" step="1" aria-label="Hora de la noche"><small>${reloj(N.desde,N.z)}</small><small>${reloj(N.hasta,N.z)}</small></label></div></div></div>`);
+   <div class="abajo"><div class="dichos"><p class="rel" aria-live="polite">${esc(frase(c,va))}</p><p class="dato" role="status"></p></div><div class="hora"><button class="red" type="button" data-pasar aria-label="Ver pasar la noche">${ico('play',18)}</button><label><output></output><input type="range" min="0" max="1000" step="1" aria-label="Hora de la noche"><small>${reloj(N.desde,N.z)}</small><small>${reloj(N.hasta,N.z)}</small></label></div></div></div>`);
   let cv=$('#cielo'),gl;if(cv)cv.remove();cv=document.createElement('canvas');cv.id='cielo';cv.setAttribute('aria-hidden','true');$('#mapa').before(cv);
   cv.addEventListener('webglcontextlost',()=>{if(C&&C.cv===cv&&!C.sale){C.brusco=true;C.capa.cerrar()}}); // si el teléfono le saca la memoria, se vuelve al lugar
   try{gl=new Lienzo(cv);gl.cargar(d)}catch(e){console.error(e);cv.remove();aviso('Este navegador no puede mostrar el cielo.');return}
-  soltarCamara();C={l,d,N,c,va,gl,cv,el,t:N.t,tt:N.t,az,alt:INICIO.alt,fov:INICIO.fov,taz:az,talt:INICIO.alt,tfov:INICIO.fov,va:0,vb:0,color:rgb(color).map((x,i)=>x*.5+[.36,.40,.78][i]*.5),la:1,tla:1,e:0,sale:false,t0:0,s0:0,quieta:0,rot:[]};
+  soltarCamara();C={l,d,N,c,futuro:va,gl,cv,el,t:N.t,tt:N.t,az,alt:INICIO.alt,fov:INICIO.fov,taz:az,talt:INICIO.alt,tfov:INICIO.fov,va:0,vb:0,color:rgb(color).map((x,i)=>x*.5+[.36,.40,.78][i]*.5),la:1,tla:1,e:0,sale:false,t0:0,s0:0,quieta:0,rot:[]};
   const r=$('input',el),f=x=>(x-N.desde)/(N.hasta-N.desde)*1000;r.value=f(N.t);r.addEventListener('input',()=>{C.pasa=false;pasando();C.tt=N.desde+(N.hasta-N.desde)*r.value/1000});
   rotulos();mapaListo();C.entra=preparar(l,az);document.body.classList.add('mirando');V.alta=true;mostrarPines(false);
   C.capa=capa(el,salir);gestos(el);el.addEventListener('click',clic);addEventListener('resize',medir);medir();C.raf=requestAnimationFrame(cuadro)}
@@ -85,6 +86,8 @@ function cuadro(n){if(!C)return;C.raf=requestAnimationFrame(cuadro);if(document.
     if(!C.movio&&!menosMov()&&n-C.llego<4e4)C.taz+=dt*.5} // hasta que la tocan, gira apenas
   if(C.pasa){C.tt+=dt*(C.N.hasta-C.N.desde)/15;if(C.tt>=C.N.hasta){C.tt=C.N.hasta;C.pasa=false;pasando()}$('input',C.el).value=(C.tt-C.N.desde)/(C.N.hasta-C.N.desde)*1000}
   if(Math.abs(C.tt-C.t)>400){C.t+=(C.tt-C.t)*(C.pasa?1:1-Math.exp(-dt*11));C.c=cielo(C.t,C.l.lat,C.l.lng)}
+  /* mientras la hora cambia el texto espera; cuando se queda quieta, cuenta lo que se ve a esa hora */
+  if(C.pasa||Math.abs(C.tt-C.t)>400){C.cambio=n;C.el.classList.add('pasa')}else if(C.cambio&&n-C.cambio>300){C.cambio=0;const p=$('.rel',C.el),s=frase(C.c,C.futuro);if(p.textContent!==s){p.textContent=s;medir()}C.el.classList.remove('pasa')}
   C.la+=(C.tla-C.la)*(1-Math.exp(-dt*7));poner(C.k);
   const seg=C.llego?(n-C.llego)/1000:0,on=suave(lim((C.k-.28)/.6,0,1)),c=C.c,cam=C.cam,tv=Math.tan(cam.fov*R/2),th=tv*C.w/C.h,v=base(cam.az,cam.alt);C.v=v;C.tv=tv;C.th=th;
   C.cv.style.opacity=lim(C.k*3.2,0,1);const esc_=68/cam.fov,ho=C.h/2+Math.tan(cam.alt*R)/tv*C.h/2;C.horizonte=ho;$('.bruma',C.el).style.transform=`translate3d(0,${ho.toFixed(1)}px,0)`;
@@ -101,14 +104,15 @@ function luna(c,e){const p=proy(c.luna.v);if(!p||c.luna.alt<-4)return null;const
 function rotulos(){const d=C.d,caja=$('.rotulos',C.el),pon=(k,t,cl,o)=>{const e=nodo(`<span class="${cl}">${esc(t)}</span>`);caja.append(e);C.rot.push({k,e,t,x:0,y:0,on:0,...o})};
   for(const [n,a] of [['Norte',0],['Este',90],['Sur',180],['Oeste',270]])pon('punto',n,'pc',{v:[Math.sin(a*R),Math.cos(a*R),0],p:1});for(const [n,a] of [['noreste',45],['sudeste',135],['sudoeste',225],['noroeste',315]])pon('punto',n,'pc ch',{v:[Math.sin(a*R),Math.cos(a*R),0],p:6});
   pon('luna','Luna','pl',{p:0});C.c.planetas.forEach((p,i)=>pon('planeta',p.n,'pl',{i,p:0}));
-  for(const g of d.D)pon('con',g[1],'cn'+(g[0]==='Cru'?' cru':''),{q:ecuatorial(g[3]/100,g[4]/100),r:g[2],p:g[0]==='Cru'?1:2+g[2],id:g[0]});
+  const fuertes=[];for(let i=0;i<30;i++)fuertes.push(ecuatorial(d.E.ra[i],d.E.de[i]));
+  for(const g of d.D){const q=ecuatorial(g[3]/100,g[4]/100),v=aplicar(C.c.m,...q),pisa=fuertes.some(s=>{const w=aplicar(C.c.m,...s);return v[0]*w[0]+v[1]*w[1]+v[2]*w[2]>Math.cos(3.4*R)});pon('con',g[1],'cn'+(g[0]==='Cru'?' cru':''),{q,r:g[2],p:g[0]==='Cru'?1:2+g[2],id:g[0],baja:pisa?17:0})}
   for(const s of d.N)pon('estrella',s[1],'es',{q:ecuatorial(d.E.ra[s[0]],d.E.de[s[0]]),m:d.E.mag[s[0]],s,p:3+Math.max(0,d.E.mag[s[0]]),off:1})}
 function letras(seg){const c=C.c,cla=lim((c.sol.alt+14)/9,0,1),f=C.cam.fov,listo=C.sale?0:lim((seg-.2)/.8,0,1),con=C.sale?0:lim((seg-1.5)/1.2,0,1),puestos=[],ancho=ANCHO.matches,arriba=ancho?10:88+C.sat,abajo=C.h-C.bajo-(C.el.classList.contains('mueve')?0:C.texto);
   for(const r of C.rot){let a=listo,v=r.v,dy=0;
-    if(r.k==='con'){if(!(r.r===1||r.id==='Cru'||r.r===2&&f<72||f<46)){if(r.on)oculta(r);continue}a=con*(1-cla)*C.la;v=aplicar(c.m,...r.q)}
+    if(r.k==='con'){if(!(r.r===1||r.id==='Cru'||r.r===2&&f<72||f<46)){if(r.on)oculta(r);continue}a=con*(1-cla)*C.la;v=aplicar(c.m,...r.q);dy=r.id==='Cru'?3.9*C.h/f+12:r.baja}
     else if(r.k==='estrella'){const sel=C.sel===r;if(!sel&&!(r.m<.55&&f<61||r.m<1.7&&f<50||f<40)){if(r.on)oculta(r);continue}a=sel?1:con*(1-cla);v=aplicar(c.m,...r.q);dy=sel?31:15}
-    else if(r.k==='luna'){v=c.luna.v;a*=c.luna.alt>1&&c.luna.luz>.01?1:0;dy=lim(17*68/f,14,70)+14}
-    else if(r.k==='planeta'){const p=c.planetas[r.i];v=p.v;a*=p.mag<2.3?1-lim((c.sol.alt+(p.mag<-3?4:9))/5,0,1):0;dy=17}
+    else if(r.k==='luna'){v=c.luna.v;a*=c.luna.alt>1&&c.luna.luz>.01?1:0;dy=lim(17*68/f,14,70)+(C.sel===r?25:14)}
+    else if(r.k==='planeta'){const p=c.planetas[r.i];v=p.v;a*=p.mag<2.3?1-lim((c.sol.alt+(p.mag<-3?4:9))/5,0,1):0;dy=C.sel===r?31:17}
     const s=Math.max(0,v[2]);if(r.k!=='punto')a*=lim((altura(v)-1.5)/4,0,1);const p=a>.02?proy(v):null;if(!p||Math.abs(p[0])>1.1||Math.abs(p[1])>1.06){if(r.on)oculta(r);continue}
     let [x,y]=px(p);if(r.k==='punto')y-=13;else y+=dy;if(ancho&&(y<98&&x<440||x<540&&y>C.h-C.zona)){if(r.on)oculta(r);continue}r.w||=r.e.offsetWidth;const w=r.w/2+5;a*=lim((C.w-w-x)/14,0,1)*lim((x-w)/14,0,1)*lim((y-arriba)/24,0,1)*lim((abajo-y)/20+1,0,1);if(a<.02){if(r.on)oculta(r);continue}
     r.x=x;r.y=y;r.a=a;puestos.push(r)}
@@ -119,7 +123,7 @@ const oculta=r=>{r.on=0;r.e.style.opacity=0},posDe=r=>r.k==='luna'?C.c.luna.v:r.
 
 /* ---------- tocar algo del cielo ---------- */
 const anio=f=>+f.slice(0,4);
-function contar(r){const f=C.l.fecha,va=C.va;if(r.k==='luna'){const l=C.c.luna;return [`Luna ${nombreLuna(l)}`,`Iluminada al ${Math.round(l.luz*100)} %, a ${num(Math.round(l.km/1000)*1000)} km.`]}
+function contar(r){const f=C.l.fecha,va=C.futuro;if(r.k==='luna'){const l=C.c.luna;return [`Luna ${nombreLuna(l)}`,`Iluminada al ${Math.round(l.luz*100)} %, a ${num(Math.round(l.km/1000)*1000)} km.`]}
   if(r.k==='planeta'){const p=C.c.planetas[r.i],m=Math.round(p.ua*8.3168);return [p.n,`Esa noche ${va?'va a estar':'estaba'} a ${num(Math.round(p.ua*149.5979))} millones de km. Su luz ${va?'va a tardar':'tardó'} ${plural(m,'minuto','minutos')} en llegar.`]}
   const [,n,d,c]=r.s,a=anio(f)-d,q=d<1000?10:100;return [n,`En ${C.d.con[c]}. La luz que ${va?'van a ver':'vieron'} esa noche salió de ahí ${d<30?`en ${Math.round(a)}`:d<190?`hacia ${Math.round(a/5)*5}`:`hace unos ${num(Math.round(d/q)*q)} años`}.`]}
 function elegir(x,y){let m=34,s=null;for(const r of C.rot){if(r.k==='punto'||r.k==='con')continue;const v=posDe(r);if(v[2]<.01||r.k==='planeta'&&C.c.planetas[r.i].mag>2.3)continue;const p=proy(v);if(!p)continue;const [a,b]=px(p),d=Math.hypot(a-x,b-y)-(r.k==='luna'?16:0)+(r.k==='estrella'?r.m*2:0);if(d<m){m=d;s=r}}

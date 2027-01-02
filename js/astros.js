@@ -48,5 +48,5 @@ export function resumen(c){const p=vistos(c).sort((a,b)=>a.mag-b.mag).map(x=>x.n
 export function relato(c,cruz,va){const l=c.luna,f=[],p=vistos(c).sort((a,b)=>a.mag-b.mag),nom=nombreLuna(l),es=va?'va a estar':'estaba';
   f.push(l.luz<.02?`${va?'Va a ser':'Era'} luna nueva: la noche más oscura del mes`:`La Luna ${es} ${nom}${l.alt<=0?', pero debajo del horizonte':nom==='llena'?'':`, iluminada al ${Math.round(l.luz*100)} %`}`);
   if(p.length)f.push(p.length===1?`${p[0].n} ${va?'va a brillar':'brillaba'} al ${punto(p[0].az)}`:`Se ${va?'van a ver':'veían'} ${junta(p.map(x=>x.n))}`);
-  if(cruz&&cruz.alt>6)f.push(`La Cruz del Sur ${es} al ${punto(cruz.az)}`);
+  if(cruz&&cruz.alt>6&&c.sol.alt<-9)f.push(`La Cruz del Sur ${es} al ${punto(cruz.az)}`);
   return f.join('. ')+'.'}
