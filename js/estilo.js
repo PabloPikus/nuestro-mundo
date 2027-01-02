@@ -56,7 +56,7 @@ export function estilo({base,vivo,paises,bordes,nombres}){
     L.push({id:'suelo-luz',type:'circle',source:'marca',minzoom:12,paint:{'circle-radius':ZE(2,12,8,18,420),'circle-color':['coalesce',['get','color'],N.luz],'circle-blur':1,'circle-opacity':.34,'circle-pitch-alignment':'map'}});
     v('edificios','fill-extrusion','building',{minzoom:13.2,filter:['!=',['get','hide_3d'],true],paint:{
       'fill-extrusion-color':edificio(null),'fill-extrusion-height':Z(13.2,0,14.6,['coalesce',['get','render_height'],6]),'fill-extrusion-base':Z(13.2,0,14.6,['coalesce',['get','render_min_height'],0]),
-      'fill-extrusion-opacity':Z(13.2,0,14.4,.86),'fill-extrusion-vertical-gradient':true}});
+      'fill-extrusion-opacity':OPACO,'fill-extrusion-vertical-gradient':true}});
   }
   // división política
   L.push(
@@ -82,10 +82,12 @@ export function estilo({base,vivo,paises,bordes,nombres}){
     paint:{'text-color':['case',['get','v'],'#ffffff','#d4e3ff'],'text-halo-color':'rgba(3,7,22,.85)','text-halo-width':1.25,'text-halo-blur':.6,'text-opacity':Z(5.6,1,7,0)}});
   return s}
 
-/* Edificios: azules de noche; alrededor del lugar elegido, encendidos. */
-export function edificio(ll,color='#ff8f86'){
+/* Edificios: azules de noche; alrededor del lugar elegido, encendidos. Si todavía no fueron, de holograma: celestes y transparentes. */
+export const HOLO='#7fdcff',OPACO=Z(13.2,0,14.4,.86),VIDRIO=Z(13.2,0,14.4,.5);
+export function edificio(ll,color='#ff8f86',holo){
   const h=['coalesce',['get','render_height'],6],az=['interpolate',['linear'],h,0,'#151e48',18,'#1c2859',45,'#293a78',120,'#4458a6'];
   if(!ll)return az;
+  if(holo)return ['interpolate',['linear'],['distance',{type:'Point',coordinates:ll}],0,'#a8ecff',60,HOLO,150,'#2f6fc0',260,'#1d3a80',380,az];
   return ['interpolate',['linear'],['distance',{type:'Point',coordinates:ll}],0,color,45,color,120,mezcla(color,'#26306a',.56),200,'#26306a',270,az]}
 const mezcla=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
 /* Dos formas de ver de cerca: la ciudad de noche, o el paisaje (foto satelital con las rutas encendidas)

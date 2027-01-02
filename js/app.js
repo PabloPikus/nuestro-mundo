@@ -4,8 +4,8 @@ import {S,iniciar,oir,latir,leerEnlace} from './datos.js';
 import {M,Ojo,crear,paisEn,menosMov} from './mapa.js';
 import {iniciarPines,cuadroPines} from './pines.js';
 import {V,ir,volver,lista,visibles,lugar,refrescar,alPintar,camMundo,soltarCamara,mecer} from './nav.js';
-import {iniciarVistas,pintarTodo,riel,filtrar,historia,visor,cargar,hojaDetalle} from './vistas.js';
-import {agregar,editar,retomar,fotoDirecta} from './alta.js';
+import {iniciarVistas,pintarTodo,riel,filtrar,historia,loQueViene,pesta,visor,cargar,hojaDetalle} from './vistas.js';
+import {agregar,editar,yaFuimos,retomar,fotoDirecta} from './alta.js';
 import {reproducir,cerrarPlay,terminar,jugando} from './play.js';
 import {nosotros,bienvenida,unirse,direccion,instalar,tengoInvitacion} from './ajustes.js';
 import {modal,atrasModal,hayModal} from './modal.js';
@@ -36,7 +36,7 @@ async function arrancar(){
   document.body.classList.add('listo');
   history.replaceState({k:'mundo'},'',inv?location.hash:'#mundo');if(!inv)direccion();ir({k:'mundo'},{atras:true});
   if(inv)unirse(inv,()=>{pintarTodo();refrescar();ir({...V},{atras:true})});else if(!LS.get('visto')&&!S.meta.mod&&!S.lugares.length)setTimeout(()=>bienvenida(()=>pintarTodo()),1500);
-  else{const b=LS.get('borrador');LS.del('borrador');if(b&&Date.now()-b.t<36e5)setTimeout(()=>aviso('Quedó un lugar sin guardar.',{accion:'Seguir',ms:12000,fn:()=>retomar(b.l)}),900)}
+  else{const b=LS.get('borrador');LS.del('borrador');if(b&&Date.now()-b.t<36e5)setTimeout(()=>aviso('Quedó un lugar sin guardar.',{accion:'Seguir',ms:12000,fn:()=>retomar(b)}),900)}
   latir()}
 import {volar} from './vuelo.js';import {encuadre,margen} from './nav.js';
 const acercar=l=>{const p=margen(V.k);soltarCamara();const e=encuadre(l,p,16.5);volar({...e,zoom:Math.max(e.zoom,M.map.getZoom()+1),pitch:e.zoom>11?45:M.map.getPitch(),bearing:M.map.getBearing(),pad:p},{max:3200,rumbo:false})};
@@ -46,9 +46,12 @@ oir(t=>{if(t==='lugares'||t==='todo'){if(V.k==='lugar'&&!lugar(V.id)&&!V.jugando
 const hayAlta=()=>!!$('.modal.alta');
 
 /* ---------- botones ---------- */
-function verHistoria(){const o=modal({titulo:'',clase:'historia',html:historia()});cargar(o.el);o.el.addEventListener('click',e=>{const b=e.target.closest('[data-hcat]');if(!b)return;e.stopPropagation();filtrar(b.dataset.hcat);const x=$('.hist .chips',o.el),s=x?x.scrollLeft:0;o.cuerpo.innerHTML=historia();cargar(o.el);const y=$('.hist .chips',o.el);if(y)y.scrollLeft=s})}
+function verHistoria(viene){const o=modal({titulo:'Historia',clase:'historia',html:viene?loQueViene():historia()});$('.bar h2',o.el).outerHTML=pesta(viene);cargar(o.el);o.el.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){e.stopPropagation();if(t.getAttribute('aria-pressed')==='true')return;toque();for(const x of $$('[data-tab]',o.el))x.setAttribute('aria-pressed',String(x===t));o.cuerpo.innerHTML=t.dataset.tab==='1'?loQueViene():historia();o.cuerpo.scrollTop=0;cargar(o.el);return}const b=e.target.closest('[data-hcat]');if(!b)return;e.stopPropagation();filtrar(b.dataset.hcat);const x=$('.hist .chips',o.el),s=x?x.scrollLeft:0;o.cuerpo.innerHTML=historia();cargar(o.el);const y=$('.hist .chips',o.el);if(y)y.scrollLeft=s})}
 document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;const d=b.dataset;
-  if(d.agregar!==undefined){toque();cerrarVentanas(agregar)}
+  if(d.agregar!==undefined){toque();cerrarVentanas(()=>agregar())}
+  else if(d.agregarp!==undefined){toque();cerrarVentanas(()=>agregar(true))}
+  else if(d.fuimos!==undefined){toque();yaFuimos(d.fuimos)}
+  else if(d.viene!==undefined){toque();verHistoria(true)}
   else if(d.play!==undefined)cerrarVentanas(reproducir);
   else if(d.historia!==undefined){toque();verHistoria()}
   else if(d.nosotros!==undefined){toque();nosotros()}
@@ -63,6 +66,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
   else if(d.editar!==undefined)editar(d.editar);
   else if(d.sumaf!==undefined){toque();fotoDirecta(d.sumaf)}
   else if(d.ver!==undefined)visor(lugar(V.id),+d.ver);
+  else if(d.cielo!==undefined)import('./cielo.js').then(m=>m.mirarCielo(lugar(d.cielo)));
   else if(d.ejemplo!==undefined){toque();S.muestra=true;V.filtro=null;pintarTodo();refrescar();ir({k:'mundo'},{atras:true});setTimeout(()=>{if(S.muestra)reproducir()},1500)}
   else if(d.salir!==undefined){S.muestra=false;V.filtro=null;pintarTodo();refrescar();ir({k:'mundo'})}});
 /* fecha u hora sin completar: se ve más apagada (algunos iPhone muestran ahí el día de hoy) */

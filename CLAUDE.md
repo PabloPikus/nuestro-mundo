@@ -26,13 +26,14 @@ La política de seguridad (CSP) está en `index.html`: un servicio nuevo hay que
 | `js/pines.js` | Pines en HTML, agrupados cuando se tapan |
 | `js/vistas.js`, `js/hoja.js`, `js/modal.js` | Cabecera, tarjetas, detalle, historia, visor, ventanas |
 | `js/alta.js`, `js/buscar.js`, `js/fotos.js` | Agregar y editar, buscador, lectura y achique de fotos |
-| `js/play.js` | La película: recorre los lugares en orden |
+| `js/play.js` | La película: recorre los lugares en orden y termina con lo próximo |
+| `js/cielo.js`, `js/cielo-gl.js`, `js/astros.js` | El cielo de esa noche: la vista, el dibujo en WebGL y los cálculos. Se cargan recién al abrir un lugar |
 | `js/ajustes.js`, `js/ios.js` | Nosotros, conexión, invitación, instalación |
-| `tools/` | `armar.mjs` (versión), `iconos.mjs`, `mundo.py`, `paises.mjs` |
+| `tools/` | `armar.mjs` (versión), `iconos.mjs`, `mundo.py`, `paises.mjs`, `cielo.py` (carpeta `cielo/`), `astros.mjs` (`vendor/astronomy.mjs` y `vendor/tz.mjs`) |
 
 ## Datos
 
-Cada lugar es un archivo `lugares/<id>.json`; cada foto, `fotos/<id>.jpg` (hasta 1800 px); nombres, fecha y categorías propias, `mundo.json`. Un archivo por lugar permite que los dos carguen a la vez sin pisarse. Si los dos editan lo mismo, queda la edición más nueva (`mod`).
+Cada lugar es un archivo `lugares/<id>.json`; cada foto, `fotos/<id>.jpg` (hasta 1800 px); nombres, fecha y categorías propias, `mundo.json`. Lo que viene, `planes/<id>.json`: los mismos campos, con `plan:true`, fecha optativa y sin fotos. Un archivo por lugar permite que los dos carguen a la vez sin pisarse. Si los dos editan lo mismo, queda la edición más nueva (`mod`).
 
 Primero se guarda en el teléfono y después se sube. La cola (`cola` en IndexedDB) tiene prefijos para el orden: fotos, datos generales, lugares, fotos borradas, lugares borrados. Cada 12 segundos se pregunta si hay algo nuevo, con ETag.
 
@@ -40,6 +41,9 @@ GitHub puede tardar unos segundos en mostrar lo recién guardado. Por eso `traer
 
 ## Detalles que costaron
 
+- **Lo que viene** va aparte de los lugares (`S.planes`, `planes()` en `js/nav.js`): los totales, la historia y Play cuentan solo lo vivido. `lugar(id)` encuentra los dos. En el teléfono se guardan juntos en la clave `planes` de `kv`; no se agregó otra tabla porque cambiar la versión de la base puede fallar si la app quedó abierta en otra pestaña. Cuando van, el recuerdo usa el mismo id que el plan: si en la copia quedan los dos, el plan se borra solo. Las versiones viejas de la app no miran `planes/`.
+- **El cielo comparte la cámara con el mapa.** El lienzo `#cielo` va detrás de `#mapa`, y al mapa se le saca su propio cielo (`setSky`) para que sea transparente arriba del horizonte. La cámara queda libre (`setCenterClampedToGround(false)`, inclinación hasta 180) y las dos usan el mismo rumbo, altura y ángulo de visión; `redraw()` las dibuja en el mismo cuadro. `mapaComoAntes()` deja todo como estaba. Mientras está abierto, `V.alta` frena lo demás.
+- **La hora del cielo es la del lugar**, no la del teléfono: sale de `vendor/tz.mjs`. Si no anotaron la hora, o era de día, se muestra cuando termina de oscurecer. Las posiciones se compararon con astropy en nueve lugares y fechas: la diferencia máxima fue de 0,009 grados.
 - **iPhone:** lo guardado en Safari o en Chrome no pasa a la app instalada: el ícono solo recuerda la dirección con la que se agregó. Por eso en iOS se usa `ios.webmanifest`, sin `start_url`, y mientras falte agregarla a inicio la dirección lleva la conexión (`#unirse=…`): ver `direccion()` en `js/ajustes.js`. Se ve el cartel «Falta agregarla a inicio»; al cerrarlo, la dirección queda limpia. `js/ios.js` la pone apenas empieza a cargar, antes de que Safari lea la dirección. Toda dirección nueva pasa por `dir()` (`js/base.js`). Si la dirección se limpia antes de tiempo, quien copia el enlace de la barra o usa «Compartir» termina con un ícono sin conectar.
 - **Photon** (buscador) no acepta `lang=es`; va `lang=default`. Si se le pide muy seguido, corta. Por eso la búsqueda espera a que se deje de escribir.
 - El mapa no usa `glyphs`: los nombres se dibujan con las tipografías locales «Mapa semibold» y «Mapa medium» definidas en el CSS.

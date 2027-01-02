@@ -8,3 +8,7 @@ const E=[['Café Tortoni','Av. de Mayo 825','Monserrat','Buenos Aires','AR',-34.
  ['Estadio Monumental','Av. Figueroa Alcorta 7597','Núñez','Buenos Aires','AR',-34.54527,-58.44976,'estadio',11,'Uno de los dos no miró el partido.'],
  ['Cerro Campanario','Av. Bustillo km 17,5','','San Carlos de Bariloche','AR',-41.06589,-71.48190,'parque',5,'Subimos con viento, bajamos con chocolate.',12.6]];
 export const MUESTRA=E.map(([nombre,dir,barrio,ciudad,cc,lat,lng,cat,n,nota,z],i)=>({id:'ej'+i,nombre,dir,barrio,ciudad,cc,lat,lng,cat,fecha:d(n),hora:'',nota,fotos:[],por:'',creado:i,mod:0,z:z||0}));
+/* y lo que viene: uno con fecha y otros dos para algún día */
+export const PLANES=[['Cataratas del Iguazú','','','Puerto Iguazú','AR',-25.69527,-54.43667,'parque',-23,'Dormir del lado de la selva y cruzar en gomón.',13],
+ ['Trastevere','','','Roma','IT',41.88830,12.46990,'viaje',null,'Cenar en la calle, sin apuro.',15.2],
+ ['Kioto','','','Kioto','JP',35.01160,135.76810,'viaje',null,'En abril, cuando florecen los cerezos.',12.4]].map(([nombre,dir,barrio,ciudad,cc,lat,lng,cat,n,nota,z],i)=>({id:'pl'+i,plan:true,nombre,dir,barrio,ciudad,cc,lat,lng,cat,fecha:n===null?'':d(n),hora:'',nota,por:'',creado:i,mod:0,z}));

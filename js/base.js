@@ -29,6 +29,8 @@ export const fechaMedia=(()=>{const f=fmt({weekday:'long',day:'numeric',month:'l
 export const fechaCorta=(()=>{const f=fmt({day:'numeric',month:'short'}),g=fmt({day:'numeric',month:'short',year:'numeric'});return s=>!s?'':(s.slice(0,4)===hoy().slice(0,4)||Math.abs(aFecha(s)-Date.now())<200*864e5?f(s):g(s)).replace(/\./g,'').replace(/ de /g,' ')})();
 export const mesAnio=(()=>{const f=fmt({month:'long',year:'numeric'});return s=>{const t=f(s).replace(' de ',' ');return t[0].toUpperCase()+t.slice(1)}})();
 export const diasEntre=(a,b)=>Math.round((aFecha(b)-aFecha(a))/864e5);
+/* cuánto falta: [número, palabra] para mostrarlo en grande, y en un renglón */
+export const falta=s=>{if(!s)return null;const n=diasEntre(hoy(),s);return {n,t:n<0?'¿Ya fueron?':n===0?'Es hoy':n===1?'Es mañana':`Faltan ${num(n)} días`}};
 export const mayus=s=>s?s[0].toUpperCase()+s.slice(1):s;
 export const num=n=>Number(n).toLocaleString('es-AR',{maximumFractionDigits:0});
 export const km=m=>m<950?`${Math.max(10,Math.round(m/10)*10)} m`:m<2e4?`${(m/1000).toLocaleString('es-AR',{maximumFractionDigits:1})} km`:`${num(Math.round(m/1000))} km`;

@@ -1,11 +1,11 @@
 /* Reproducir la historia: la cámara vuela de un lugar al siguiente, en orden, y en cada uno muestra la foto y lo que pasó. */
-import {$,$$,esc,ico,nodo,ANCHO,fechaLarga,mayus,num,km,plural,aviso,toque} from './base.js';
+import {$,$$,esc,ico,nodo,ANCHO,fechaLarga,mayus,num,km,plural,aviso,toque,falta} from './base.js';
 import {S,foto} from './datos.js';
 import {M,Ojo,distancia,encender,paisaje,nombrePais,pantalla,merc} from './mapa.js';
 import {plan,camAhora,frenar,Arcos,cabeza,lim,suave} from './vuelo.js';
 import {elegirPin,onda} from './pines.js';
 import {cat,disco} from './categorias.js';
-import {V,ir,visibles,camMundo,encuadre,zoomDe,esPaisaje,refrescar,soltarCamara,precargar,precargarRuta,trazar} from './nav.js';
+import {V,ir,visibles,proximo,arcoHolo,camMundo,encuadre,zoomDe,esPaisaje,refrescar,soltarCamara,precargar,precargarRuta,trazar} from './nav.js';
 import {dia,zona,marco,cargar,resumen} from './vistas.js';
 let P=null;export const jugando=()=>!!P;
 const LUZ=[1,.66,.62];
@@ -68,7 +68,9 @@ async function estadia(p,l,i){const el=p.el,c=cat(l.cat),n=Math.max(1,(l.fotos||
 
 /* ---------- cierre ---------- */
 async function cierre(p){const el=p.el,L=p.L;barra(p,L.length,1);$('.ley',el).classList.remove('on');$('.lamina',el).classList.remove('on');encender(null);elegirPin(null);guardarArcos(p);
-  const ps={top:70,bottom:Math.round(innerHeight*(ANCHO.matches?.36:.44)),left:40,right:40};let c=encuadre(L,ps,11.5);if(L.length<2||c.zoom<3.2){c=camMundo()}c.pad=ps;c.pitch=c.zoom>8?40:0;c.bearing=0;
-  const R=plan(camAhora(),c,{min:2200,max:5200,rumbo:false});const f=$('.final',el);f.innerHTML=`<h2>Y esto recién empieza</h2><p>${esc(mayus(resumen(L)))}.</p><div class="bs"><button class="b" type="button" data-otra>${ico('otra',18)}Ver de nuevo</button><button class="b p" type="button" data-fin>Volver al mundo</button></div>`;
+  /* al final aparece lo que viene, con su línea de puntos */
+  const pr=p.sub?null:proximo(),fa=pr&&falta(pr.fecha),sigue=pr&&fa.n>=0,h=sigue&&arcoHolo(L[L.length-1],pr),L2=sigue?[...L,pr]:L;if(h)M.arcos.l=[...M.arcos.l,h];
+  const ps={top:70,bottom:Math.round(innerHeight*(ANCHO.matches?.36:.44)),left:40,right:40};let c=encuadre(L2,ps,11.5);if(L2.length<2||c.zoom<3.2){c=camMundo()}c.pad=ps;c.pitch=c.zoom>8?40:0;c.bearing=0;
+  const R=plan(camAhora(),c,{min:2200,max:5200,rumbo:false});const f=$('.final',el);f.innerHTML=`<h2>Y esto recién empieza</h2><p>${esc(mayus(resumen(L)))}.</p>${sigue?`<p class="sigue">${ico('viene',20)}<span>${fa.n>1?`<b>${esc(fa.t)}</b> para ${esc(pr.nombre)}`:`<b>${esc(fa.t)}:</b> ${esc(pr.nombre)}`}</span></p>`:''}<div class="bs"><button class="b" type="button" data-otra>${ico('otra',18)}Ver de nuevo</button><button class="b p" type="button" data-fin>Volver al mundo</button></div>`;
   const r=await correr(p,R.ms,k=>M.map.jumpTo(R.en(k).cam));if(r==='corte')return;p.salto=0;p.termino=true;f.hidden=false;requestAnimationFrame(()=>el.classList.add('fin'));
   let t0=0;const b0=M.map.getBearing(),g=n=>{if(!p.on||!p.termino)return;if(!t0)t0=n;const t=(n-t0)/1000;if(c.zoom>4)M.map.jumpTo({bearing:b0+t*1.1});else M.map.jumpTo({center:[c.lng+t*1.1,c.lat]});if(t<60)requestAnimationFrame(g)};requestAnimationFrame(g)}

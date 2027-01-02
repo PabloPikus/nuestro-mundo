@@ -1,6 +1,6 @@
 /* El globo: MapLibre, la proyección compartida con lo que va encima (luces, arcos, avión) y los movimientos de cámara. */
 import * as ML from '../vendor/maplibre-gl.mjs';
-import {estilo,edificio,PAISAJE} from './estilo.js';
+import {estilo,edificio,PAISAJE,OPACO,VIDRIO,HOLO} from './estilo.js';
 import {Arcos} from './arcos.js';
 export const R=Math.PI/180,TIERRA=6371008.8;
 export const M={map:null,ML,vivo:false,listo:null,quieto:false,pad:{top:0,bottom:0,left:0,right:0},idioma:'es'};
@@ -71,8 +71,9 @@ export const pintarElegido=c=>M.map&&M.map.setFilter('pais-elegido',['==',['get'
 let pai=false;
 /* cambia entre la ciudad de noche y el paisaje satelital. Conviene llamarla con la cámara alta: ahí no se nota */
 export function paisaje(si){const m=M.map;si=!!si;if(!m||!M.vivo||pai===si)return;pai=M.paisaje=si;m.setLayerZoomRange('satelite',4,si?24:10.8);for(const [c,p,a,b] of PAISAJE)m.setPaintProperty(c,p,si?b:a)}
-let enc='';
-export function encender(p,color){const m=M.map,k=p?p.lng+','+p.lat+color:'';if(!m||k===enc)return;enc=k;m.getSource('marca').setData({type:'FeatureCollection',features:p?[{type:'Feature',properties:{color},geometry:{type:'Point',coordinates:[p.lng,p.lat]}}]:[]});if(M.vivo)m.setPaintProperty('edificios','fill-extrusion-color',edificio(p?[p.lng,p.lat]:null,color))}
+let enc='';export {HOLO};
+/* enciende los edificios alrededor de un lugar. holo: todavía no fueron */
+export function encender(p,color,holo){const m=M.map,k=p?p.lng+','+p.lat+(holo?'holo':color):'';if(holo)color=HOLO;if(!m||k===enc)return;enc=k;m.getSource('marca').setData({type:'FeatureCollection',features:p?[{type:'Feature',properties:{color},geometry:{type:'Point',coordinates:[p.lng,p.lat]}}]:[]});if(M.vivo){m.setPaintProperty('edificios','fill-extrusion-color',edificio(p?[p.lng,p.lat]:null,color,holo));m.setPaintProperty('edificios','fill-extrusion-opacity',p&&holo?VIDRIO:OPACO)}}
 
 /* ---------- cuentas de cámara ---------- */
 export const distancia=(a,b)=>{const p=vec(a.lng,a.lat),q=vec(b.lng,b.lat);return 2*Math.asin(Math.min(1,Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])/2))*TIERRA};

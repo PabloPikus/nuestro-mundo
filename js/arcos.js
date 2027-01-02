@@ -7,7 +7,8 @@ const FS=`#version 300 es
 precision highp float;in vec4 v_d;in vec4 v_c;uniform float u_t;out vec4 o;
 void main(){float d=abs(v_d.x);float w=v_d.w;float nucleo=smoothstep(w+.10,w-.04,d);float halo=pow(max(0.,1.-d),2.4);
 float a=v_d.z;float pulso=u_t<0.?0.:pow(max(0.,1.-abs(fract(v_d.y*1.-u_t)-.5)*2.6),6.);
-vec3 c=mix(v_c.rgb,vec3(1.),nucleo*(.35+.5*pulso));float al=(nucleo*(.78+.22*pulso)+halo*(.34+.5*pulso))*a*v_c.a;o=vec4(c*al,al);}`;
+float raya=v_c.a>1.5?smoothstep(.30,.24,abs(fract(v_d.y)-.5)):1.,ca=min(v_c.a,1.);
+vec3 c=mix(v_c.rgb,vec3(1.),nucleo*(.35+.5*pulso));float al=(nucleo*(.78+.22*pulso)*raya+halo*(.34+.5*pulso)*(.45+.55*raya))*a*ca;o=vec4(c*al,al);}`;
 const MAX=260*52;
 export class Arcos{
   constructor(mirar){const S=this;this.l=[];this.flujo=-1;this.buf=new Float32Array(MAX*2*12);this.alfa=1;
@@ -39,7 +40,7 @@ export class Arcos{
       const an=A.halo,w=A.ancho/A.halo;let prev=-1;
       for(let i=0;i<Q.length;i++){const q=Q[i];if(!q){prev=-1;continue}const l=Q[i-1]||q,r=Q[i+1]||q;let dx=r[4]-l[4],dy=r[5]-l[5];const m=Math.hypot(dx,dy)||1;dx/=m;dy/=m;
         const ox=-dy*an/W*2*q[3],oy=dx*an/H*2*q[3],b=nv*12;
-        for(let s=0;s<2;s++){const k=s?1:-1,z=b+s*12;B[z]=q[0]+ox*k;B[z+1]=q[1]+oy*k;B[z+2]=0;B[z+3]=q[3];B[z+4]=k;B[z+5]=q[6]*(A.ciclos||1)+(A.fase||0);B[z+6]=q[7]*A.alfa*this.alfa;B[z+7]=w;B[z+8]=A.color[0];B[z+9]=A.color[1];B[z+10]=A.color[2];B[z+11]=1}
+        for(let s=0;s<2;s++){const k=s?1:-1,z=b+s*12;B[z]=q[0]+ox*k;B[z+1]=q[1]+oy*k;B[z+2]=0;B[z+3]=q[3];B[z+4]=k;B[z+5]=q[6]*(A.puntos||A.ciclos||1)+(A.fase||0);B[z+6]=q[7]*A.alfa*this.alfa;B[z+7]=w;B[z+8]=A.color[0];B[z+9]=A.color[1];B[z+10]=A.color[2];B[z+11]=A.puntos?2:1}
         if(prev>=0)I.push(prev,prev+1,nv,prev+1,nv+1,nv);prev=nv;nv+=2}}
     if(!I.length)return;
     gl.useProgram(this.p);gl.bindVertexArray(this.va);gl.bindBuffer(gl.ARRAY_BUFFER,this.vb);gl.bufferSubData(gl.ARRAY_BUFFER,0,B.subarray(0,nv*12));gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,this.ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(I),gl.DYNAMIC_DRAW);
